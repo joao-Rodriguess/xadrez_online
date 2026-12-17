@@ -139,14 +139,264 @@ export const WIZARD_SHARED_MATS = {
   }),
 };
 
+export const CATHEDRAL_VARIANTS = {
+  gothic_cathedral: {
+    id: 'gothic_cathedral',
+    name: 'Catedral Gótica',
+    stoneTint: [1.0, 1.0, 1.0],
+    pmrem: {
+      bg: 0x161412,
+      north: 0xdce6f7,
+      south: 0xffe0b5,
+      side: 0xd4deee,
+      brazier: 0xff9438,
+      floor: 0x6e5c49,
+    },
+    lights: {
+      hemiSky: 0xd8ccb8,
+      hemiGround: 0x261d14,
+      key: 0xfff0d6,
+      rim: 0xd8cbb8,
+      southFill: 0xffe4c0,
+      brazier: 0xff8e32,
+      sideWindow: 0x90beff,
+      northWin: 0x9bc4ff,
+      southWin: 0xffb85c,
+    },
+    glass: {
+      color: 0xdbeeff,
+      emissive: 0x68a8ff,
+      amberColor: 0xffe6b8,
+      amberEmissive: 0xffa033,
+    },
+    gi: {
+      fireBounce: [1.0, 0.54, 0.20],
+      windowGraze: [0.84, 0.89, 0.96],
+    },
+    flame: {
+      core: [[1.0, 0.96, 0.72], [1.0, 0.64, 0.12], [1.0, 0.36, 0.03]],
+      mid: [[1.0, 0.78, 0.25], [1.0, 0.40, 0.04], [0.92, 0.16, 0.01]],
+      outer: [[1.0, 0.45, 0.06], [0.88, 0.18, 0.015], [0.45, 0.03, 0.002]],
+      emberMid: [1.0, 0.36, 0.04],
+      emberHot: [1.0, 0.58, 0.12],
+      glowCore: 0xffb866,
+      glowHalo: 0xff8524,
+    },
+  },
+  cathedral_crimson: {
+    id: 'cathedral_crimson',
+    name: 'Catedral de Sangue (Eclipse)',
+    stoneTint: [0.84, 0.64, 0.66],
+    pmrem: {
+      bg: 0x1a080c,
+      north: 0xff4d6d,
+      south: 0xff758f,
+      side: 0xb5173e,
+      brazier: 0xff2a3c,
+      floor: 0x3b1219,
+    },
+    lights: {
+      hemiSky: 0xd88894,
+      hemiGround: 0x24090e,
+      key: 0xffcbd2,
+      rim: 0xff5470,
+      southFill: 0xff6b7a,
+      brazier: 0xff2e3d,
+      sideWindow: 0xff4769,
+      northWin: 0xff3b5c,
+      southWin: 0xff6b57,
+    },
+    glass: {
+      color: 0xffc2cb,
+      emissive: 0xff1e42,
+      amberColor: 0xffb8a8,
+      amberEmissive: 0xff3824,
+    },
+    gi: {
+      fireBounce: [1.0, 0.18, 0.22],
+      windowGraze: [0.95, 0.28, 0.38],
+    },
+    flame: {
+      core: [[1.0, 0.88, 0.86], [1.0, 0.24, 0.26], [0.85, 0.05, 0.10]],
+      mid: [[1.0, 0.42, 0.34], [0.94, 0.10, 0.14], [0.58, 0.02, 0.08]],
+      outer: [[0.90, 0.16, 0.18], [0.58, 0.03, 0.08], [0.22, 0.01, 0.03]],
+      emberMid: [1.0, 0.14, 0.16],
+      emberHot: [1.0, 0.42, 0.28],
+      glowCore: 0xff5c6c,
+      glowHalo: 0xe61c34,
+    },
+  },
+  cathedral_frost: {
+    id: 'cathedral_frost',
+    name: 'Catedral Gélida (Inverno)',
+    stoneTint: [0.76, 0.88, 1.04],
+    pmrem: {
+      bg: 0x0b1624,
+      north: 0xc2f0ff,
+      south: 0x8be2ff,
+      side: 0x7dd3fc,
+      brazier: 0x38bdf8,
+      floor: 0x2c4761,
+    },
+    lights: {
+      hemiSky: 0xc8e7ff,
+      hemiGround: 0x102033,
+      key: 0xe6f6ff,
+      rim: 0x74d4ff,
+      southFill: 0x99e2ff,
+      brazier: 0x38d0ff,
+      sideWindow: 0x7be0ff,
+      northWin: 0xb8f3ff,
+      southWin: 0x74c6ff,
+    },
+    glass: {
+      color: 0xdcf7ff,
+      emissive: 0x22c8ff,
+      amberColor: 0xc2eeff,
+      amberEmissive: 0x38b6ff,
+    },
+    gi: {
+      fireBounce: [0.25, 0.82, 1.0],
+      windowGraze: [0.68, 0.90, 1.0],
+    },
+    flame: {
+      core: [[0.92, 0.99, 1.0], [0.36, 0.86, 1.0], [0.12, 0.56, 1.0]],
+      mid: [[0.56, 0.92, 1.0], [0.16, 0.64, 0.98], [0.06, 0.30, 0.88]],
+      outer: [[0.22, 0.72, 1.0], [0.08, 0.34, 0.85], [0.02, 0.10, 0.42]],
+      emberMid: [0.18, 0.72, 1.0],
+      emberHot: [0.62, 0.94, 1.0],
+      glowCore: 0x99ecff,
+      glowHalo: 0x22b8ff,
+    },
+  },
+  cathedral_emerald: {
+    id: 'cathedral_emerald',
+    name: 'Catedral Esmeralda (Arcana)',
+    stoneTint: [0.74, 0.92, 0.80],
+    pmrem: {
+      bg: 0x091912,
+      north: 0x86efac,
+      south: 0x6ee7b7,
+      side: 0x34d399,
+      brazier: 0x10b981,
+      floor: 0x1e4030,
+    },
+    lights: {
+      hemiSky: 0xb6ebc8,
+      hemiGround: 0x0d2116,
+      key: 0xdffce9,
+      rim: 0x4ade80,
+      southFill: 0x6ee7b7,
+      brazier: 0x20e070,
+      sideWindow: 0x34d399,
+      northWin: 0x6ee7b7,
+      southWin: 0x10b981,
+    },
+    glass: {
+      color: 0xccffe2,
+      emissive: 0x10d876,
+      amberColor: 0xbeffcf,
+      amberEmissive: 0x22e088,
+    },
+    gi: {
+      fireBounce: [0.18, 0.96, 0.48],
+      windowGraze: [0.55, 0.95, 0.72],
+    },
+    flame: {
+      core: [[0.92, 1.0, 0.84], [0.34, 0.96, 0.46], [0.06, 0.72, 0.28]],
+      mid: [[0.48, 0.96, 0.56], [0.12, 0.76, 0.34], [0.03, 0.42, 0.16]],
+      outer: [[0.18, 0.82, 0.40], [0.05, 0.48, 0.20], [0.01, 0.18, 0.08]],
+      emberMid: [0.10, 0.84, 0.36],
+      emberHot: [0.54, 1.0, 0.56],
+      glowCore: 0x86ffaa,
+      glowHalo: 0x10c864,
+    },
+  },
+  cathedral_solar: {
+    id: 'cathedral_solar',
+    name: 'Catedral Solar (Dourada)',
+    stoneTint: [1.08, 0.96, 0.78],
+    pmrem: {
+      bg: 0x1f170b,
+      north: 0xfff3c4,
+      south: 0xffd166,
+      side: 0xfde68a,
+      brazier: 0xffc83d,
+      floor: 0x735629,
+    },
+    lights: {
+      hemiSky: 0xffe9b8,
+      hemiGround: 0x2e210d,
+      key: 0xfff6d1,
+      rim: 0xffd278,
+      southFill: 0xffdf96,
+      brazier: 0xffbe2e,
+      sideWindow: 0xffdc7a,
+      northWin: 0xfff0b3,
+      southWin: 0xffc44d,
+    },
+    glass: {
+      color: 0xfff6d6,
+      emissive: 0xffbf24,
+      amberColor: 0xffefbd,
+      amberEmissive: 0xffae19,
+    },
+    gi: {
+      fireBounce: [1.0, 0.78, 0.26],
+      windowGraze: [1.0, 0.90, 0.62],
+    },
+    flame: {
+      core: [[1.0, 1.0, 0.90], [1.0, 0.84, 0.32], [1.0, 0.62, 0.08]],
+      mid: [[1.0, 0.92, 0.52], [1.0, 0.68, 0.14], [0.95, 0.42, 0.02]],
+      outer: [[1.0, 0.72, 0.20], [0.92, 0.44, 0.04], [0.55, 0.18, 0.005]],
+      emberMid: [1.0, 0.58, 0.10],
+      emberHot: [1.0, 0.86, 0.36],
+      glowCore: 0xffe588,
+      glowHalo: 0xffaa1d,
+    },
+  },
+};
+
+const _wizardMatCache = new Map();
+
+export function getCachedWizardMat(spec = {}) {
+  const color = spec.color || '#e6dfd0';
+  const metalness = Number(spec.metalness ?? 0.12).toFixed(3);
+  const roughness = Number(spec.roughness ?? 0.32).toFixed(3);
+  const emissive = spec.emissive || '#000000';
+  const emissiveIntensity = Number(spec.emissiveIntensity ?? 0).toFixed(3);
+  const transmission = Number(spec.transmission ?? 0).toFixed(3);
+  const clearcoat = Number(spec.clearcoat ?? 0.15).toFixed(3);
+  const ior = Number(spec.ior ?? 1.5).toFixed(2);
+
+  const key = `${color}|${metalness}|${roughness}|${emissive}|${emissiveIntensity}|${transmission}|${clearcoat}|${ior}`;
+  if (_wizardMatCache.has(key)) return _wizardMatCache.get(key);
+
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color(color),
+    metalness: parseFloat(metalness),
+    roughness: parseFloat(roughness),
+    emissive: new THREE.Color(emissive),
+    emissiveIntensity: parseFloat(emissiveIntensity),
+    transmission: parseFloat(transmission),
+    clearcoat: parseFloat(clearcoat),
+    ior: parseFloat(ior),
+    thickness: parseFloat(transmission) > 0.05 ? 0.5 : 0.0,
+  });
+  _wizardMatCache.set(key, mat);
+  return mat;
+}
+
 // =============================================================================
 // PMREM IBL Procedural da Catedral
 // =============================================================================
-export function createCathedralPMREMEnvironment(glRenderer) {
+export function createCathedralPMREMEnvironment(glRenderer, variantId = 'gothic_cathedral') {
+  const v = CATHEDRAL_VARIANTS[variantId] || CATHEDRAL_VARIANTS.gothic_cathedral;
+  const p = v.pmrem;
   const pmremGen = new THREE.PMREMGenerator(glRenderer);
   pmremGen.compileEquirectangularShader();
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x161412);
+  envScene.background = new THREE.Color(p.bg);
   const boxGeo = new THREE.BoxGeometry(1, 1, 1);
   const tempMats = [];
   const addPanel = (colorHex, intensity, pos, scl) => {
@@ -159,13 +409,13 @@ export function createCathedralPMREMEnvironment(glRenderer) {
     m.scale.fromArray(scl);
     envScene.add(m);
   };
-  addPanel(0xdce6f7, 2.4, [0, 9.5, -12.0], [10.0, 2.0, 1.5]);
-  addPanel(0xffe0b5, 2.2, [0, 9.5, 12.0], [10.0, 2.0, 1.5]);
-  addPanel(0xd4deee, 1.8, [-9.0, 6.5, 0.0], [1.2, 4.5, 16.0]);
-  addPanel(0xd4deee, 1.8, [9.0, 6.5, 0.0], [1.2, 4.5, 16.0]);
-  addPanel(0xff9438, 3.2, [-4.5, 1.6, 0.0], [2.2, 2.2, 4.0]);
-  addPanel(0xff9438, 3.2, [4.5, 1.6, 0.0], [2.2, 2.2, 4.0]);
-  addPanel(0x6e5c49, 0.9, [0, -4.0, 0.0], [16.0, 1.0, 24.0]);
+  addPanel(p.north, 2.4, [0, 9.5, -12.0], [10.0, 2.0, 1.5]);
+  addPanel(p.south, 2.2, [0, 9.5, 12.0], [10.0, 2.0, 1.5]);
+  addPanel(p.side, 1.8, [-9.0, 6.5, 0.0], [1.2, 4.5, 16.0]);
+  addPanel(p.side, 1.8, [9.0, 6.5, 0.0], [1.2, 4.5, 16.0]);
+  addPanel(p.brazier, 3.2, [-4.5, 1.6, 0.0], [2.2, 2.2, 4.0]);
+  addPanel(p.brazier, 3.2, [4.5, 1.6, 0.0], [2.2, 2.2, 4.0]);
+  addPanel(p.floor, 0.9, [0, -4.0, 0.0], [16.0, 1.0, 24.0]);
 
   const envTex = pmremGen.fromScene(envScene, 0.04).texture;
   for (const m of tempMats) m.dispose();
@@ -230,6 +480,7 @@ export function createCathedralLights() {
   }
 
   const windowLights = [];
+  const sideWindowLights = [];
   const sideWinDecay = 1.35;
   const sideWinMult = decayFactor(sideWinDecay);
   for (const zPos of [-8.8, 8.2]) {
@@ -240,6 +491,7 @@ export function createCathedralLights() {
       winLight.userData.baseIntensity = scaledInt;
       group.add(winLight);
       windowLights.push(winLight);
+      sideWindowLights.push(winLight);
     }
   }
 
@@ -265,6 +517,9 @@ export function createCathedralLights() {
     southFillLight,
     brazierLights,
     windowLights,
+    sideWindowLights,
+    northWinLight,
+    southWinLight,
   };
 }
 
@@ -461,6 +716,8 @@ function createSculptedFlameTongueShader(cfg, brazierFireUniforms) {
 function createCharredEmberLogsShader(brazierFireUniforms) {
   const uniforms = {
     uTime: { value: 0 },
+    uEmberMidColor: { value: new THREE.Color(1.0, 0.36, 0.04) },
+    uEmberHotColor: { value: new THREE.Color(1.0, 0.58, 0.12) },
   };
   brazierFireUniforms.push(uniforms);
 
@@ -477,6 +734,8 @@ function createCharredEmberLogsShader(brazierFireUniforms) {
     `,
     fragmentShader: `
       uniform float uTime;
+      uniform vec3 uEmberMidColor;
+      uniform vec3 uEmberHotColor;
       varying vec3 vLocalPos;
       varying vec3 vWorldNormal;
 
@@ -515,8 +774,8 @@ function createCharredEmberLogsShader(brazierFireUniforms) {
         float underGlow = clamp(-vWorldNormal.y * 0.45 + 0.35, 0.0, 1.0) * smoothstep(0.72, 0.56, vLocalPos.y);
 
         vec3 charBark = vec3(0.035, 0.025, 0.020);
-        vec3 emberOrange = vec3(1.0, 0.36, 0.04) * 1.45 * pulse;
-        vec3 hotCoal = vec3(1.0, 0.58, 0.12) * 1.65 * pulse;
+        vec3 emberOrange = uEmberMidColor * 1.45 * pulse;
+        vec3 hotCoal = uEmberHotColor * 1.65 * pulse;
 
         float emberWeight = clamp(isCoalBed * (0.45 + 0.55 * nFine) + crackMask * 0.85 + underGlow * 0.45, 0.0, 1.0);
         vec3 col = mix(charBark, emberOrange, emberWeight);
@@ -575,11 +834,11 @@ function createStoneMicroGrainTexture() {
 
 const stoneMicroGrainTex = createStoneMicroGrainTexture();
 
-function applyCathedralStoneRealismShader(mat, isFloor = false) {
+function applyCathedralStoneRealismShader(mat, isFloor = false, sharedStoneGIUniforms = null) {
   if (!mat || mat.userData.hasRealismStoneShader) return;
   mat.userData.hasRealismStoneShader = true;
   mat.customProgramCacheKey = () =>
-    isFloor ? 'cathedral-floor-realism-v4' : 'cathedral-stone-realism-v4';
+    isFloor ? 'cathedral-floor-realism-v5' : 'cathedral-stone-realism-v5';
 
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uCavityStrength = { value: isFloor ? 0.58 : 0.72 };
@@ -587,6 +846,12 @@ function applyCathedralStoneRealismShader(mat, isFloor = false) {
     shader.uniforms.uFireBounceStrength = { value: isFloor ? 0.16 : 0.24 };
     shader.uniforms.uWizardScale = { value: WIZARD_SCALE };
     shader.uniforms.uMicroGrainMap = { value: stoneMicroGrainTex };
+    shader.uniforms.uFireBounceColor = sharedStoneGIUniforms
+      ? sharedStoneGIUniforms.uFireBounceColor
+      : { value: new THREE.Color(1.0, 0.54, 0.20) };
+    shader.uniforms.uWindowGrazeColor = sharedStoneGIUniforms
+      ? sharedStoneGIUniforms.uWindowGrazeColor
+      : { value: new THREE.Color(0.84, 0.89, 0.96) };
 
     shader.vertexShader = shader.vertexShader.replace(
       '#include <common>',
@@ -607,7 +872,9 @@ function applyCathedralStoneRealismShader(mat, isFloor = false) {
       uniform float uCavityStrength;
       uniform float uMicroDetailStrength;
       uniform float uFireBounceStrength;
-      uniform sampler2D uMicroGrainMap;`
+      uniform sampler2D uMicroGrainMap;
+      uniform vec3 uFireBounceColor;
+      uniform vec3 uWindowGrazeColor;`
     );
 
     shader.fragmentShader = shader.fragmentShader.replace(
@@ -645,12 +912,12 @@ function applyCathedralStoneRealismShader(mat, isFloor = false) {
       vec3 wNormal = inverseTransformDirection(normal, viewMatrix);
       float bounceL = max(0.0, dot(wNormal, normalize(toBrazierL)) * 0.65 + 0.35) / distSqL;
       float bounceR = max(0.0, dot(wNormal, normalize(toBrazierR)) * 0.65 + 0.35) / distSqR;
-      vec3 fireBounceGI = vec3(1.0, 0.54, 0.20) * (bounceL + bounceR) * 5.2 * uFireBounceStrength * stoneCavityAO;
+      vec3 fireBounceGI = uFireBounceColor * (bounceL + bounceR) * 5.2 * uFireBounceStrength * stoneCavityAO;
 
       vec3 toSideWin = vec3(sign(vStoneWorldPos.x) * 6.8, 3.8, vStoneWorldPos.z) - vStoneWorldPos;
       float sideWinDistSq = dot(toSideWin, toSideWin) + 3.2;
       float sideWinGraze = max(0.0, dot(wNormal, normalize(toSideWin)) * 0.75 + 0.25) / sideWinDistSq;
-      vec3 windowGrazeGI = vec3(0.84, 0.89, 0.96) * sideWinGraze * 0.95 * stoneCavityAO;
+      vec3 windowGrazeGI = uWindowGrazeColor * sideWinGraze * 0.95 * stoneCavityAO;
       reflectedLight.indirectDiffuse += (fireBounceGI + windowGrazeGI) * diffuseColor.rgb;`
     );
   };
@@ -674,6 +941,14 @@ class WizardAssetStore {
     this.cathedralWallMats = [];
     this.cathedralColumnMats = [];
     this.cathedralFloorMats = [];
+    this.cathedralGlassMats = [];
+    this.cathedralAmberGlassMats = [];
+    this.flameShaders = null;
+    this.currentCathedralVariant = 'gothic_cathedral';
+    this.sharedStoneGIUniforms = {
+      uFireBounceColor: { value: new THREE.Color(1.0, 0.54, 0.20) },
+      uWindowGrazeColor: { value: new THREE.Color(0.84, 0.89, 0.96) },
+    };
   }
 
   _getBasePath() {
@@ -773,6 +1048,12 @@ class WizardAssetStore {
         this.brazierFireUniforms
       );
       const charredEmberLogsShader = createCharredEmberLogsShader(this.brazierFireUniforms);
+      this.flameShaders = {
+        core: flameCoreShader,
+        mid: flameMidShader,
+        outer: flameOuterShader,
+        ember: charredEmberLogsShader,
+      };
 
       // 1. Catedral Gótica
       const maxAniso = renderer?.capabilities?.getMaxAnisotropy?.() || 8;
@@ -872,6 +1153,7 @@ class WizardAssetStore {
               mat.metalness = 0.0;
               mat.side = THREE.DoubleSide;
               child.castShadow = false;
+              if (!this.cathedralAmberGlassMats.includes(mat)) this.cathedralAmberGlassMats.push(mat);
             } else if (isGlass) {
               mat.vertexColors = false;
               mat.color = new THREE.Color(0xdbeeff);
@@ -881,6 +1163,7 @@ class WizardAssetStore {
               mat.metalness = 0.0;
               mat.side = THREE.DoubleSide;
               child.castShadow = false;
+              if (!this.cathedralGlassMats.includes(mat)) this.cathedralGlassMats.push(mat);
             } else if (isRay) {
               child.visible = false;
               child.castShadow = false;
@@ -892,7 +1175,7 @@ class WizardAssetStore {
               child.castShadow = isShadowCasterProp;
 
               if (mName.includes('Floor') || mName.includes('Flagstone') || meshName.includes('Floor')) {
-                applyCathedralStoneRealismShader(mat, true);
+                applyCathedralStoneRealismShader(mat, true, this.sharedStoneGIUniforms);
                 if (!this.cathedralFloorMats.includes(mat)) this.cathedralFloorMats.push(mat);
               } else if (
                 mName.includes('Column_Stone') ||
@@ -900,7 +1183,7 @@ class WizardAssetStore {
                 meshName.includes('Plinth') ||
                 meshName.includes('Tracery')
               ) {
-                applyCathedralStoneRealismShader(mat, false);
+                applyCathedralStoneRealismShader(mat, false, this.sharedStoneGIUniforms);
                 if (!this.cathedralColumnMats.includes(mat)) this.cathedralColumnMats.push(mat);
               } else if (
                 mName.includes('Gothic_Ashlar') ||
@@ -908,7 +1191,7 @@ class WizardAssetStore {
                 mName.includes('Vault') ||
                 meshName.includes('Cathedral_Stone')
               ) {
-                applyCathedralStoneRealismShader(mat, false);
+                applyCathedralStoneRealismShader(mat, false, this.sharedStoneGIUniforms);
                 if (!this.cathedralWallMats.includes(mat)) this.cathedralWallMats.push(mat);
               }
             }
@@ -935,7 +1218,7 @@ class WizardAssetStore {
           const coreSprite = new THREE.Sprite(coreGlowMat);
           coreSprite.position.set(b.x, b.y + 0.28, b.z);
           coreSprite.scale.set(1.15, 1.25, 1.0);
-          coreSprite.userData = { baseOpacity: 0.42, seed: b.seed };
+          coreSprite.userData = { baseOpacity: 0.42, seed: b.seed, kind: 'core' };
           cathedralGroup.add(coreSprite);
           this.brazierGlowSprites.push(coreSprite);
 
@@ -950,15 +1233,14 @@ class WizardAssetStore {
           const haloSprite = new THREE.Sprite(haloGlowMat);
           haloSprite.position.set(b.x, b.y + 0.38, b.z);
           haloSprite.scale.set(2.45, 2.30, 1.0);
-          haloSprite.userData = { baseOpacity: 0.28, seed: b.seed + 2.1 };
+          haloSprite.userData = { baseOpacity: 0.28, seed: b.seed + 2.1, kind: 'halo' };
           cathedralGroup.add(haloSprite);
           this.brazierGlowSprites.push(haloSprite);
         }
 
         this.cathedralGroup = cathedralGroup;
         this.cathedralLightsBundle = createCathedralLights();
-        this.setWallStoneLook(0);
-        this.setFloorStoneLook(0);
+        this.applyCathedralVariant(this.currentCathedralVariant || 'gothic_cathedral');
         bump('Arquitetura da Catedral Gótica invocada...');
       } catch (err) {
         console.warn('Aviso ao carregar catedral Wizard:', err);
@@ -1004,6 +1286,8 @@ class WizardAssetStore {
 
   setWallStoneLook(idx = 0) {
     const cfg = WALL_STONE_LOOKS[idx] || WALL_STONE_LOOKS[0];
+    const v = CATHEDRAL_VARIANTS[this.currentCathedralVariant] || CATHEDRAL_VARIANTS.gothic_cathedral;
+    const [tr, tg, tb] = v.stoneTint || [1, 1, 1];
     for (const mat of this.cathedralWallMats) {
       mat.map = mat.userData.origMap || mat.map;
       mat.normalMap = mat.userData.origNormalMap || mat.normalMap;
@@ -1013,7 +1297,7 @@ class WizardAssetStore {
       mat.roughness = cfg.roughness;
       mat.metalness = 0.02;
       if ('envMapIntensity' in mat) mat.envMapIntensity = 0.45;
-      if (mat.color) mat.color.setRGB(1, 1, 1);
+      if (mat.color) mat.color.setRGB(tr, tg, tb);
       if (mat.normalScale) mat.normalScale.set(cfg.normalScale, cfg.normalScale);
       mat.needsUpdate = true;
     }
@@ -1026,7 +1310,7 @@ class WizardAssetStore {
       mat.roughness = cfg.roughness;
       mat.metalness = 0.02;
       if ('envMapIntensity' in mat) mat.envMapIntensity = 0.48;
-      if (mat.color) mat.color.setRGB(1, 1, 1);
+      if (mat.color) mat.color.setRGB(tr, tg, tb);
       if (mat.normalScale) mat.normalScale.set(cfg.colNormalScale, cfg.colNormalScale);
       mat.needsUpdate = true;
     }
@@ -1035,6 +1319,8 @@ class WizardAssetStore {
 
   setFloorStoneLook(idx = 0) {
     const cfg = FLOOR_STONE_LOOKS[idx] || FLOOR_STONE_LOOKS[0];
+    const v = CATHEDRAL_VARIANTS[this.currentCathedralVariant] || CATHEDRAL_VARIANTS.gothic_cathedral;
+    const [tr, tg, tb] = v.stoneTint || [1, 1, 1];
     for (const mat of this.cathedralFloorMats) {
       mat.map = mat.userData.origMap || mat.map;
       mat.normalMap = mat.userData.origNormalMap || mat.normalMap;
@@ -1043,12 +1329,77 @@ class WizardAssetStore {
       mat.emissiveIntensity = 0.06;
       mat.roughness = cfg.roughness;
       mat.metalness = cfg.metalness;
-      if (mat.color) mat.color.setRGB(1, 1, 1);
+      if (mat.color) mat.color.setRGB(tr, tg, tb);
       if ('envMapIntensity' in mat) mat.envMapIntensity = 0.36;
       if (mat.normalScale) mat.normalScale.set(cfg.normalScale, cfg.normalScale);
       mat.needsUpdate = true;
     }
     return { index: 0, name: cfg.name, fullName: cfg.fullName };
+  }
+
+  applyCathedralVariant(variantId = 'gothic_cathedral') {
+    const key = CATHEDRAL_VARIANTS[variantId] ? variantId : 'gothic_cathedral';
+    this.currentCathedralVariant = key;
+    const v = CATHEDRAL_VARIANTS[key];
+
+    this.setWallStoneLook(0);
+    this.setFloorStoneLook(0);
+
+    if (this.sharedStoneGIUniforms) {
+      this.sharedStoneGIUniforms.uFireBounceColor.value.setRGB(...v.gi.fireBounce);
+      this.sharedStoneGIUniforms.uWindowGrazeColor.value.setRGB(...v.gi.windowGraze);
+    }
+
+    for (const mat of this.cathedralGlassMats) {
+      mat.color.setHex(v.glass.color);
+      mat.emissive.setHex(v.glass.emissive);
+      mat.needsUpdate = true;
+    }
+    for (const mat of this.cathedralAmberGlassMats) {
+      mat.color.setHex(v.glass.amberColor);
+      mat.emissive.setHex(v.glass.amberEmissive);
+      mat.needsUpdate = true;
+    }
+
+    if (this.flameShaders) {
+      const setFlameTriplet = (shaderMat, triplet) => {
+        if (!shaderMat?.uniforms) return;
+        shaderMat.uniforms.uBaseColor.value.setRGB(...triplet[0]);
+        shaderMat.uniforms.uMidColor.value.setRGB(...triplet[1]);
+        shaderMat.uniforms.uTipColor.value.setRGB(...triplet[2]);
+      };
+      setFlameTriplet(this.flameShaders.core, v.flame.core);
+      setFlameTriplet(this.flameShaders.mid, v.flame.mid);
+      setFlameTriplet(this.flameShaders.outer, v.flame.outer);
+      if (this.flameShaders.ember?.uniforms) {
+        this.flameShaders.ember.uniforms.uEmberMidColor.value.setRGB(...v.flame.emberMid);
+        this.flameShaders.ember.uniforms.uEmberHotColor.value.setRGB(...v.flame.emberHot);
+      }
+    }
+
+    for (const sp of this.brazierGlowSprites) {
+      if (!sp?.material) continue;
+      sp.material.color.setHex(
+        sp.userData.kind === 'core' ? v.flame.glowCore : v.flame.glowHalo
+      );
+    }
+
+    const lb = this.cathedralLightsBundle;
+    if (lb) {
+      lb.hemiLight?.color.setHex(v.lights.hemiSky);
+      lb.hemiLight?.groundColor.setHex(v.lights.hemiGround);
+      lb.keyLight?.color.setHex(v.lights.key);
+      lb.rimLight?.color.setHex(v.lights.rim);
+      lb.southFillLight?.color.setHex(v.lights.southFill);
+      if (Array.isArray(lb.brazierLights)) {
+        for (const bl of lb.brazierLights) bl.color.setHex(v.lights.brazier);
+      }
+      if (Array.isArray(lb.sideWindowLights)) {
+        for (const sw of lb.sideWindowLights) sw.color.setHex(v.lights.sideWindow);
+      }
+      lb.northWinLight?.color.setHex(v.lights.northWin);
+      lb.southWinLight?.color.setHex(v.lights.southWin);
+    }
   }
 
   updateCathedralAtmosphere(elapsedTotal, brazierLights, lightMult = 1.0) {
@@ -1091,6 +1442,7 @@ export function hasWizardPieceTemplate(typeOrLetter) {
 
 function isDefaultWizardConfig(colorSide, pieceConfig) {
   if (!pieceConfig) return true;
+  if (pieceConfig.customOverride) return false;
   if (pieceConfig.preset && pieceConfig.preset !== 'wizard_stone') return false;
   const defColor = colorSide === 'w' ? '#e6dfd0' : '#222630';
   const curColor = (colorSide === 'w' ? pieceConfig.whiteColor : pieceConfig.blackColor) || defColor;
@@ -1101,7 +1453,11 @@ function isDefaultWizardConfig(colorSide, pieceConfig) {
   );
 }
 
-export function cloneWizardPiece(typeOrLetter, colorSide, pieceConfig = null) {
+export function applyCathedralVariant(variantId = 'gothic_cathedral') {
+  wizardAssetStore.applyCathedralVariant(variantId);
+}
+
+export function cloneWizardPiece(typeOrLetter, colorSide, pieceConfig = null, themePalette = null) {
   const tpl = wizardAssetStore.pieceTemplates[typeOrLetter];
   if (!tpl || !tpl.scene) return null;
 
@@ -1114,20 +1470,52 @@ export function cloneWizardPiece(typeOrLetter, colorSide, pieceConfig = null) {
 
   let primaryMat =
     colorSide === 'w' ? WIZARD_SHARED_MATS.whitePieceMat : WIZARD_SHARED_MATS.blackPieceMat;
-  if (!isDefaultWizardConfig(colorSide, pieceConfig)) {
+  let trimMat = WIZARD_SHARED_MATS.goldTrimMat;
+  let steelMat = WIZARD_SHARED_MATS.forgedSteelMat;
+  let shatterColor = colorSide === 'w' ? 0xd9d2c5 : 0x262932;
+
+  if (themePalette && themePalette.primary) {
+    primaryMat = getCachedWizardMat(themePalette.primary);
+    trimMat = themePalette.trim ? getCachedWizardMat(themePalette.trim) : WIZARD_SHARED_MATS.goldTrimMat;
+    steelMat = themePalette.steel ? getCachedWizardMat(themePalette.steel) : WIZARD_SHARED_MATS.forgedSteelMat;
+    shatterColor = themePalette.shatterColor || themePalette.primary.color || shatterColor;
+  } else if (!isDefaultWizardConfig(colorSide, pieceConfig)) {
     const colHex =
       colorSide === 'w'
         ? pieceConfig.whiteColor || '#e6dfd0'
         : pieceConfig.blackColor || '#222630';
-    primaryMat = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(colHex),
+    const accentHex = pieceConfig.accentColor || '#d4af37';
+    const emissiveInt = pieceConfig.emissiveIntensity ?? 0;
+    primaryMat = getCachedWizardMat({
+      color: colHex,
       metalness: pieceConfig.metalness ?? 0.12,
       roughness: pieceConfig.roughness ?? 0.32,
-      emissive: new THREE.Color(pieceConfig.accentColor || colHex),
-      emissiveIntensity: pieceConfig.emissiveIntensity ?? 0,
+      emissive: emissiveInt > 0.01 ? accentHex : '#000000',
+      emissiveIntensity: emissiveInt,
       transmission: pieceConfig.transmission ?? 0,
       clearcoat: pieceConfig.clearcoat ?? 0.15,
     });
+    if (pieceConfig.accentColor) {
+      trimMat = getCachedWizardMat({
+        color: accentHex,
+        metalness: 0.78,
+        roughness: 0.24,
+        emissive: emissiveInt > 0.01 ? accentHex : '#000000',
+        emissiveIntensity: emissiveInt * 0.85,
+        clearcoat: 0.2,
+      });
+    }
+    if (emissiveInt > 0.12 && pieceConfig.accentColor) {
+      steelMat = getCachedWizardMat({
+        color: '#dce4ee',
+        metalness: 0.84,
+        roughness: 0.18,
+        emissive: accentHex,
+        emissiveIntensity: Math.min(0.95, emissiveInt * 0.65),
+        clearcoat: 0.25,
+      });
+    }
+    shatterColor = colHex;
   }
 
   root.traverse((child) => {
@@ -1144,9 +1532,9 @@ export function cloneWizardPiece(typeOrLetter, colorSide, pieceConfig = null) {
         mName.includes('Bronze') ||
         mName.includes('Glow')
       ) {
-        child.material = WIZARD_SHARED_MATS.goldTrimMat;
+        child.material = trimMat;
       } else if (mName.includes('Steel')) {
-        child.material = WIZARD_SHARED_MATS.forgedSteelMat;
+        child.material = steelMat;
       } else {
         child.material = primaryMat;
       }
@@ -1205,8 +1593,9 @@ export function cloneWizardPiece(typeOrLetter, colorSide, pieceConfig = null) {
     type: letter,
     wizardType,
     color: colorSide,
-    effectiveStyle: 'wizard_stone',
+    effectiveStyle: pieceConfig?.style || 'wizard_stone',
     isRiggedWizard: true,
+    shatterColor,
     mixer,
     actions,
     currentAction: null,

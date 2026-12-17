@@ -12,14 +12,14 @@ import {
 } from './pieceBuilder3D.js';
 
 const QUICK_PIECE_SETS = [
-  { id: 'wizard_stone', label: 'Peças: Pedra Esculpida (Wizard)' },
-  { id: 'staunton', label: 'Peças: Clássico Staunton' },
-  { id: 'marvel_heroes', label: 'Peças: Marvel (Vingadores)' },
-  { id: 'dc_heroes', label: 'Peças: DC (Liga da Justiça)' },
-  { id: 'marvel_vs_dc', label: 'Peças: Marvel vs DC' },
-  { id: 'futuristic', label: 'Peças: Futurista' },
-  { id: 'medieval', label: 'Peças: Medieval' },
-  { id: 'minimalist', label: 'Peças: Minimalista' },
+  { id: 'wizard_stone', label: 'Peças: Pedra Esculpida (Wizard 3D)' },
+  { id: 'staunton', label: 'Peças: Clássico Staunton (Wizard 3D)' },
+  { id: 'marvel_heroes', label: 'Peças: Marvel (Vingadores • Wizard 3D)' },
+  { id: 'dc_heroes', label: 'Peças: DC (Liga da Justiça • Wizard 3D)' },
+  { id: 'marvel_vs_dc', label: 'Peças: Marvel vs DC (Wizard 3D)' },
+  { id: 'futuristic', label: 'Peças: Futurista Cyber (Wizard 3D)' },
+  { id: 'medieval', label: 'Peças: Medieval (Wizard 3D)' },
+  { id: 'minimalist', label: 'Peças: Minimalista (Wizard 3D)' },
   { id: 'custom', label: 'Peças: Personalizado', disabled: true },
 ];
 import {
@@ -983,15 +983,34 @@ class ChessRoyaleApp {
       this._refreshStudioPreview();
     });
 
-    const updateProp = (key, value) => {
+    const updateProp = (key, value, isCustom = true) => {
       const targets = this.studioTarget === 'all' ? PIECE_TYPES : [this.studioTarget];
       for (const t of targets) {
         this.customization.pieces[t][key] = value;
+        if (key !== 'heightScale') {
+          this.customization.pieces[t].customOverride = isCustom;
+        }
       }
       this._refreshStudioPreview();
     };
 
-    styleSel.addEventListener('change', (e) => updateProp('style', e.target.value));
+    styleSel.addEventListener('change', (e) => {
+      const nextStyle = e.target.value;
+      const styleSet = createHeroSetCustomization(nextStyle);
+      const nextCfg = styleSet.pieces.k;
+      const targets = this.studioTarget === 'all' ? PIECE_TYPES : [this.studioTarget];
+      for (const t of targets) {
+        const keepHeight = this.customization.pieces[t]?.heightScale ?? 1.0;
+        this.customization.pieces[t] = {
+          ...nextCfg,
+          style: nextStyle,
+          heightScale: keepHeight,
+          customOverride: false,
+        };
+      }
+      this._populateStudioControls();
+      this._refreshStudioPreview();
+    });
     presetSel.addEventListener('change', (e) => {
       const preset = MATERIAL_PRESETS[e.target.value];
       if (!preset) return;
@@ -1007,22 +1026,23 @@ class ChessRoyaleApp {
           emissiveIntensity: preset.emissiveIntensity,
           transmission: preset.transmission,
           clearcoat: preset.clearcoat,
+          customOverride: true,
         });
       }
       this._populateStudioControls();
       this._refreshStudioPreview();
     });
 
-    document.getElementById('studio-white-color').addEventListener('input', (e) => updateProp('whiteColor', e.target.value));
-    document.getElementById('studio-black-color').addEventListener('input', (e) => updateProp('blackColor', e.target.value));
-    document.getElementById('studio-accent-color').addEventListener('input', (e) => updateProp('accentColor', e.target.value));
+    document.getElementById('studio-white-color').addEventListener('input', (e) => updateProp('whiteColor', e.target.value, true));
+    document.getElementById('studio-black-color').addEventListener('input', (e) => updateProp('blackColor', e.target.value, true));
+    document.getElementById('studio-accent-color').addEventListener('input', (e) => updateProp('accentColor', e.target.value, true));
 
     const bindSlider = (inputId, labelId, prop, fmt = (v) => Number(v).toFixed(2)) => {
       const inp = document.getElementById(inputId);
       inp.addEventListener('input', (e) => {
         const val = Number(e.target.value);
         document.getElementById(labelId).textContent = fmt(val);
-        updateProp(prop, val);
+        updateProp(prop, val, prop !== 'heightScale');
       });
     };
 
@@ -1079,7 +1099,7 @@ class ChessRoyaleApp {
   }
 
   _detectPieceSetId() {
-    const styles = PIECE_TYPES.map((t) => this.customization?.pieces?.[t]?.style || 'staunton');
+    const styles = PIECE_TYPES.map((t) => this.customization?.pieces?.[t]?.style || 'wizard_stone');
     const first = styles[0];
     if (styles.every((s) => s === first) && QUICK_PIECE_SETS.some((q) => q.id === first && !q.disabled)) {
       return first;
@@ -2979,8 +2999,8 @@ class ChessRoyaleApp {
     const sampleType = this.studioTarget === 'all' ? 'k' : this.studioTarget;
     const cfg = this.customization.pieces[sampleType];
 
-    document.getElementById('studio-style-select').value = cfg.style;
-    document.getElementById('studio-preset-select').value = cfg.preset || 'marble_imperial';
+    document.getElementById('studio-style-select').value = cfg.style || 'wizard_stone';
+    document.getElementById('studio-preset-select').value = cfg.preset || 'wizard_stone';
     document.getElementById('studio-white-color').value = cfg.whiteColor;
     document.getElementById('studio-black-color').value = cfg.blackColor;
     document.getElementById('studio-accent-color').value = cfg.accentColor;

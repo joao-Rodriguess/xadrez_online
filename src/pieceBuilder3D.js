@@ -19,29 +19,29 @@ export const PIECE_LABELS = {
 };
 
 export const GEOMETRY_STYLES = {
-  wizard_stone: { id: 'wizard_stone', label: 'Pedra Esculpida (Wizard 3D)', description: 'Estátuas góticas animadas com armaduras, lâminas e animação Idle/Attack/Shatter.' },
-  staunton: { id: 'staunton', label: 'Clássico Staunton', description: 'Perfis torneados tradicionais de torneio.' },
-  marvel_heroes: { id: 'marvel_heroes', label: 'Marvel (Coleção Vingadores)', description: 'Homem de Ferro, Feiticeira Escarlate, Thor, Dr. Estranho, Aranha e Capitão América.' },
-  dc_heroes: { id: 'dc_heroes', label: 'DC (Liga da Justiça)', description: 'Batman, Mulher-Maravilha, Superman, Lanterna Verde, Flash e Aquaman.' },
-  marvel_vs_dc: { id: 'marvel_vs_dc', label: 'Marvel (Brancas) vs DC (Pretas)', description: 'Confronto épico entre os principais heróis da Marvel e da DC.' },
-  futuristic: { id: 'futuristic', label: 'Futurista / Cyber', description: 'Prismas facetados, anéis orbitais e núcleo neon.' },
-  minimalist: { id: 'minimalist', label: 'Minimalista Bauhaus', description: 'Formas arquitetônicas puras de design moderno.' },
-  medieval: { id: 'medieval', label: 'Medieval Fortaleza', description: 'Ameias góticas, elmos templários e coroas de ferro.' },
-  hero_ironman: { id: 'hero_ironman', label: 'Marvel • Homem de Ferro', description: 'Capacete Mark-85 com Reator Arc.' },
-  hero_scarlet: { id: 'hero_scarlet', label: 'Marvel • Feiticeira Escarlate', description: 'Coroa escarlate de Sokovia e magia do caos.' },
-  hero_thor: { id: 'hero_thor', label: 'Marvel • Thor (Mjolnir)', description: 'Martelo Mjolnir de Uru e elmo alado de Asgard.' },
-  hero_strange: { id: 'hero_strange', label: 'Marvel • Doutor Estranho', description: 'Manto da Levitação e Olho de Agamotto.' },
-  hero_spiderman: { id: 'hero_spiderman', label: 'Marvel • Homem-Aranha', description: 'Máscara aracnídea e lentes angulares.' },
-  hero_cap: { id: 'hero_cap', label: 'Marvel • Capitão América', description: 'Escudo concêntrico de Vibranium e elmo A.' },
-  hero_wolverine: { id: 'hero_wolverine', label: 'Marvel • Wolverine', description: 'Máscara com abas e garras de Adamantium.' },
-  hero_panther: { id: 'hero_panther', label: 'Marvel • Pantera Negra', description: 'Elmo de Wakanda e colar de Vibranium.' },
-  hero_batman: { id: 'hero_batman', label: 'DC • Batman', description: 'Capuz do Cavaleiro das Trevas e emblema morcego.' },
-  hero_wonderwoman: { id: 'hero_wonderwoman', label: 'DC • Mulher-Maravilha', description: 'Tiara amazona dourada, estrela e Laço da Verdade.' },
-  hero_superman: { id: 'hero_superman', label: 'DC • Superman', description: 'Fortaleza da Solidão e escudo pentagonal S.' },
-  hero_greenlantern: { id: 'hero_greenlantern', label: 'DC • Lanterna Verde', description: 'Bateria energética de Oa e anel esmeralda.' },
-  hero_flash: { id: 'hero_flash', label: 'DC • The Flash', description: 'Capuz velocista com asas de raio douradas.' },
-  hero_aquaman: { id: 'hero_aquaman', label: 'DC • Aquaman', description: 'Tridente dourado de Atlântida e armadura escamada.' },
-  hero_joker: { id: 'hero_joker', label: 'DC • Coringa', description: 'Cartola clássica, lapela roxa e sorriso escarlate.' },
+  wizard_stone: { id: 'wizard_stone', label: 'Pedra Esculpida (Wizard 3D)', description: 'Estátuas góticas animadas padrão em mármore, ônix, ouro e aço forjado (Idle/Attack/Shatter).' },
+  staunton: { id: 'staunton', label: 'Clássico Staunton (Wizard 3D)', description: 'Acabamento marfim imperial & ébano real aplicado às esculturas Wizard 3D animadas.' },
+  marvel_heroes: { id: 'marvel_heroes', label: 'Marvel (Coleção Vingadores)', description: 'Paletas icônicas de Homem de Ferro, Feiticeira, Thor, Estranho, Aranha e Capitão no padrão Wizard 3D.' },
+  dc_heroes: { id: 'dc_heroes', label: 'DC (Liga da Justiça)', description: 'Paletas de Batman, Mulher-Maravilha, Superman, Lanterna Verde, Flash e Aquaman no padrão Wizard 3D.' },
+  marvel_vs_dc: { id: 'marvel_vs_dc', label: 'Marvel (Brancas) vs DC (Pretas)', description: 'Confronto épico Marvel vs DC aplicado às esculturas Wizard 3D animadas.' },
+  futuristic: { id: 'futuristic', label: 'Futurista / Cyber (Wizard 3D)', description: 'Armadura liga branca/carbono com detalhes e lâminas neon no padrão Wizard 3D.' },
+  minimalist: { id: 'minimalist', label: 'Minimalista Bauhaus (Wizard 3D)', description: 'Cerâmica fosca branca & basalto com metais acetinados no padrão Wizard 3D.' },
+  medieval: { id: 'medieval', label: 'Medieval Fortaleza (Wizard 3D)', description: 'Carvalho/calcário & ferro forjado medieval sobre as esculturas Wizard 3D.' },
+  hero_ironman: { id: 'hero_ironman', label: 'Marvel • Homem de Ferro', description: 'Armadura rubi & ouro Mark-85 com Reator Arc no padrão Wizard 3D.' },
+  hero_scarlet: { id: 'hero_scarlet', label: 'Marvel • Feiticeira Escarlate', description: 'Carmesim do Caos & magia rubi sobre as esculturas Wizard 3D.' },
+  hero_thor: { id: 'hero_thor', label: 'Marvel • Thor (Mjolnir)', description: 'Aço asgardiano, ouro real & relâmpago sobre as esculturas Wizard 3D.' },
+  hero_strange: { id: 'hero_strange', label: 'Marvel • Doutor Estranho', description: 'Manto místico & Olho de Agamotto sobre as esculturas Wizard 3D.' },
+  hero_spiderman: { id: 'hero_spiderman', label: 'Marvel • Homem-Aranha', description: 'Traje vermelho/azul & simbionte sombrio sobre as esculturas Wizard 3D.' },
+  hero_cap: { id: 'hero_cap', label: 'Marvel • Capitão América', description: 'Vibranium azul real & estrela de aço sobre as esculturas Wizard 3D.' },
+  hero_wolverine: { id: 'hero_wolverine', label: 'Marvel • Wolverine', description: 'Traje X amarelo/azul & garras de Adamantium no padrão Wizard 3D.' },
+  hero_panther: { id: 'hero_panther', label: 'Marvel • Pantera Negra', description: 'Vibranium cinético violeta & ouro de Wakanda no padrão Wizard 3D.' },
+  hero_batman: { id: 'hero_batman', label: 'DC • Batman', description: 'Titânio & Cavaleiro das Trevas com cinto dourado no padrão Wizard 3D.' },
+  hero_wonderwoman: { id: 'hero_wonderwoman', label: 'DC • Mulher-Maravilha', description: 'Escarlate amazona, ouro de Temiscira & espada no padrão Wizard 3D.' },
+  hero_superman: { id: 'hero_superman', label: 'DC • Superman', description: 'Azul de Kripton & cristal da Fortaleza no padrão Wizard 3D.' },
+  hero_greenlantern: { id: 'hero_greenlantern', label: 'DC • Lanterna Verde', description: 'Esmeralda luminosa & construto energético de Oa no padrão Wizard 3D.' },
+  hero_flash: { id: 'hero_flash', label: 'DC • The Flash', description: 'Escarlate velocista & raios dourados da Speed Force no padrão Wizard 3D.' },
+  hero_aquaman: { id: 'hero_aquaman', label: 'DC • Aquaman', description: 'Ouro atlante, escamas abissais & tridente no padrão Wizard 3D.' },
+  hero_joker: { id: 'hero_joker', label: 'DC • Coringa', description: 'Roxo real, verde ácido & lâmina rubi no padrão Wizard 3D.' },
 };
 
 export const MARVEL_ROLE_MAP = {
@@ -71,7 +71,314 @@ export function resolveEffectiveStyle(style, type, colorSide) {
       ? MARVEL_ROLE_MAP[type] || 'hero_cap'
       : DC_ROLE_MAP[type] || 'hero_aquaman';
   }
-  return style || 'staunton';
+  return style || 'wizard_stone';
+}
+
+const WIZARD_STYLE_PALETTES = {
+  wizard_stone: {
+    w: {
+      primary: { color: '#e6dfd0', roughness: 0.34, metalness: 0.06, clearcoat: 0.12 },
+      trim: { color: '#d4af37', roughness: 0.26, metalness: 0.86, clearcoat: 0.2 },
+      steel: { color: '#dce4ee', roughness: 0.20, metalness: 0.88, emissive: '#222832', emissiveIntensity: 0.25 },
+      shatterColor: '#d9d2c5',
+    },
+    b: {
+      primary: { color: '#222630', roughness: 0.28, metalness: 0.24, clearcoat: 0.18 },
+      trim: { color: '#d4af37', roughness: 0.26, metalness: 0.86, clearcoat: 0.2 },
+      steel: { color: '#dce4ee', roughness: 0.20, metalness: 0.88, emissive: '#222832', emissiveIntensity: 0.25 },
+      shatterColor: '#262932',
+    },
+  },
+  staunton: {
+    w: {
+      primary: { color: '#f4efe6', roughness: 0.22, metalness: 0.04, clearcoat: 0.55 },
+      trim: { color: '#e0b84c', roughness: 0.24, metalness: 0.82, clearcoat: 0.25 },
+      steel: { color: '#e8edf4', roughness: 0.16, metalness: 0.88, emissive: '#1e242c', emissiveIntensity: 0.15 },
+      shatterColor: '#efe8dc',
+    },
+    b: {
+      primary: { color: '#1b1d24', roughness: 0.26, metalness: 0.18, clearcoat: 0.55 },
+      trim: { color: '#c89b3c', roughness: 0.28, metalness: 0.84, clearcoat: 0.2 },
+      steel: { color: '#9aa5b8', roughness: 0.22, metalness: 0.86, emissive: '#141820', emissiveIntensity: 0.18 },
+      shatterColor: '#242731',
+    },
+  },
+  medieval: {
+    w: {
+      primary: { color: '#d8c29d', roughness: 0.48, metalness: 0.06, clearcoat: 0.12 },
+      trim: { color: '#c98a3a', roughness: 0.34, metalness: 0.78, clearcoat: 0.15 },
+      steel: { color: '#cfd6e0', roughness: 0.26, metalness: 0.84, emissive: '#1b2028', emissiveIntensity: 0.15 },
+      shatterColor: '#ccb58e',
+    },
+    b: {
+      primary: { color: '#33261d', roughness: 0.44, metalness: 0.24, clearcoat: 0.12 },
+      trim: { color: '#b0782e', roughness: 0.34, metalness: 0.80, clearcoat: 0.15 },
+      steel: { color: '#788296', roughness: 0.24, metalness: 0.88, emissive: '#151820', emissiveIntensity: 0.2 },
+      shatterColor: '#3b2d23',
+    },
+  },
+  minimalist: {
+    w: {
+      primary: { color: '#f2f2ef', roughness: 0.30, metalness: 0.02, clearcoat: 0.40 },
+      trim: { color: '#c5c9d2', roughness: 0.28, metalness: 0.65, clearcoat: 0.30 },
+      steel: { color: '#e2e6ec', roughness: 0.22, metalness: 0.78, clearcoat: 0.30 },
+      shatterColor: '#e8e8e4',
+    },
+    b: {
+      primary: { color: '#202226', roughness: 0.34, metalness: 0.08, clearcoat: 0.35 },
+      trim: { color: '#7b8291', roughness: 0.30, metalness: 0.70, clearcoat: 0.25 },
+      steel: { color: '#adb5c2', roughness: 0.24, metalness: 0.80, clearcoat: 0.25 },
+      shatterColor: '#2a2d33',
+    },
+  },
+  futuristic: {
+    w: {
+      primary: { color: '#dce6f2', roughness: 0.16, metalness: 0.68, clearcoat: 0.85 },
+      trim: { color: '#00f5d4', roughness: 0.15, metalness: 0.60, emissive: '#00f5d4', emissiveIntensity: 1.45, clearcoat: 0.7 },
+      steel: { color: '#d8ffff', roughness: 0.12, metalness: 0.85, emissive: '#00e5ff', emissiveIntensity: 0.95, clearcoat: 0.7 },
+      shatterColor: '#00e5ff',
+    },
+    b: {
+      primary: { color: '#0d1424', roughness: 0.18, metalness: 0.74, clearcoat: 0.85 },
+      trim: { color: '#ff2e93', roughness: 0.15, metalness: 0.60, emissive: '#ff2e93', emissiveIntensity: 1.45, clearcoat: 0.7 },
+      steel: { color: '#ffe0f2', roughness: 0.12, metalness: 0.85, emissive: '#ff2e93', emissiveIntensity: 0.95, clearcoat: 0.7 },
+      shatterColor: '#ff2e93',
+    },
+  },
+  hero_ironman: {
+    w: {
+      primary: { color: '#b91c1c', roughness: 0.22, metalness: 0.78, clearcoat: 0.7 },
+      trim: { color: '#f5c451', roughness: 0.18, metalness: 0.88, emissive: '#38bdf8', emissiveIntensity: 0.30, clearcoat: 0.5 },
+      steel: { color: '#bae6fd', roughness: 0.14, metalness: 0.75, emissive: '#38bdf8', emissiveIntensity: 1.2 },
+      shatterColor: '#dc2626',
+    },
+    b: {
+      primary: { color: '#1f242e', roughness: 0.24, metalness: 0.82, clearcoat: 0.65 },
+      trim: { color: '#94a3b8', roughness: 0.20, metalness: 0.88, clearcoat: 0.45 },
+      steel: { color: '#fecdd3', roughness: 0.14, metalness: 0.75, emissive: '#f43f5e', emissiveIntensity: 1.05 },
+      shatterColor: '#334155',
+    },
+  },
+  hero_scarlet: {
+    w: {
+      primary: { color: '#b91c3c', roughness: 0.28, metalness: 0.35, clearcoat: 0.5 },
+      trim: { color: '#f43f5e', roughness: 0.22, metalness: 0.65, emissive: '#e11d48', emissiveIntensity: 0.85 },
+      steel: { color: '#fda4af', roughness: 0.18, metalness: 0.55, emissive: '#fb7185', emissiveIntensity: 1.1 },
+      shatterColor: '#e11d48',
+    },
+    b: {
+      primary: { color: '#2e1026', roughness: 0.26, metalness: 0.42, clearcoat: 0.5 },
+      trim: { color: '#be123c', roughness: 0.24, metalness: 0.70, emissive: '#9f1239', emissiveIntensity: 0.75 },
+      steel: { color: '#fda4af', roughness: 0.20, metalness: 0.65, emissive: '#e11d48', emissiveIntensity: 0.85 },
+      shatterColor: '#9f1239',
+    },
+  },
+  hero_thor: {
+    w: {
+      primary: { color: '#cbd5e1', roughness: 0.20, metalness: 0.82, clearcoat: 0.45 },
+      trim: { color: '#eab308', roughness: 0.20, metalness: 0.88, clearcoat: 0.4 },
+      steel: { color: '#e0f2fe', roughness: 0.14, metalness: 0.86, emissive: '#38bdf8', emissiveIntensity: 0.95 },
+      shatterColor: '#93c5fd',
+    },
+    b: {
+      primary: { color: '#1e293b', roughness: 0.24, metalness: 0.84, clearcoat: 0.45 },
+      trim: { color: '#d97706', roughness: 0.24, metalness: 0.86, clearcoat: 0.35 },
+      steel: { color: '#bae6fd', roughness: 0.16, metalness: 0.86, emissive: '#0284c7', emissiveIntensity: 0.85 },
+      shatterColor: '#38bdf8',
+    },
+  },
+  hero_strange: {
+    w: {
+      primary: { color: '#1d4ed8', roughness: 0.32, metalness: 0.32, clearcoat: 0.35 },
+      trim: { color: '#f59e0b', roughness: 0.20, metalness: 0.86, emissive: '#22c55e', emissiveIntensity: 0.45 },
+      steel: { color: '#fde68a', roughness: 0.18, metalness: 0.72, emissive: '#f59e0b', emissiveIntensity: 0.95 },
+      shatterColor: '#f59e0b',
+    },
+    b: {
+      primary: { color: '#1b122b', roughness: 0.30, metalness: 0.38, clearcoat: 0.4 },
+      trim: { color: '#b45309', roughness: 0.24, metalness: 0.84, clearcoat: 0.3 },
+      steel: { color: '#e9d5ff', roughness: 0.18, metalness: 0.72, emissive: '#a855f7', emissiveIntensity: 0.85 },
+      shatterColor: '#a855f7',
+    },
+  },
+  hero_spiderman: {
+    w: {
+      primary: { color: '#dc2626', roughness: 0.26, metalness: 0.38, clearcoat: 0.6 },
+      trim: { color: '#2563eb', roughness: 0.24, metalness: 0.62, clearcoat: 0.4 },
+      steel: { color: '#f8fafc', roughness: 0.18, metalness: 0.45, emissive: '#e2e8f0', emissiveIntensity: 0.35 },
+      shatterColor: '#ef4444',
+    },
+    b: {
+      primary: { color: '#111318', roughness: 0.20, metalness: 0.48, clearcoat: 0.85 },
+      trim: { color: '#cbd5e1', roughness: 0.20, metalness: 0.82, clearcoat: 0.45 },
+      steel: { color: '#f8fafc', roughness: 0.16, metalness: 0.35, emissive: '#94a3b8', emissiveIntensity: 0.3 },
+      shatterColor: '#475569',
+    },
+  },
+  hero_cap: {
+    w: {
+      primary: { color: '#1d4ed8', roughness: 0.24, metalness: 0.56, clearcoat: 0.55 },
+      trim: { color: '#ef4444', roughness: 0.22, metalness: 0.72, clearcoat: 0.45 },
+      steel: { color: '#f1f5f9', roughness: 0.15, metalness: 0.90, clearcoat: 0.5 },
+      shatterColor: '#3b82f6',
+    },
+    b: {
+      primary: { color: '#162238', roughness: 0.26, metalness: 0.62, clearcoat: 0.5 },
+      trim: { color: '#94a3b8', roughness: 0.22, metalness: 0.84, clearcoat: 0.4 },
+      steel: { color: '#cbd5e1', roughness: 0.18, metalness: 0.88, clearcoat: 0.4 },
+      shatterColor: '#334155',
+    },
+  },
+  hero_wolverine: {
+    w: {
+      primary: { color: '#eab308', roughness: 0.28, metalness: 0.42, clearcoat: 0.4 },
+      trim: { color: '#1e3a8a', roughness: 0.26, metalness: 0.52, clearcoat: 0.35 },
+      steel: { color: '#f1f5f9', roughness: 0.10, metalness: 0.95, emissive: '#64748b', emissiveIntensity: 0.2 },
+      shatterColor: '#facc15',
+    },
+    b: {
+      primary: { color: '#1c1e24', roughness: 0.26, metalness: 0.50, clearcoat: 0.45 },
+      trim: { color: '#525866', roughness: 0.24, metalness: 0.68, clearcoat: 0.35 },
+      steel: { color: '#e2e8f0', roughness: 0.12, metalness: 0.95, emissive: '#dc2626', emissiveIntensity: 0.3 },
+      shatterColor: '#64748b',
+    },
+  },
+  hero_panther: {
+    w: {
+      primary: { color: '#94a3b8', roughness: 0.22, metalness: 0.82, clearcoat: 0.6 },
+      trim: { color: '#eab308', roughness: 0.20, metalness: 0.88, clearcoat: 0.45 },
+      steel: { color: '#e9d5ff', roughness: 0.16, metalness: 0.76, emissive: '#a855f7', emissiveIntensity: 0.95 },
+      shatterColor: '#c084fc',
+    },
+    b: {
+      primary: { color: '#12131a', roughness: 0.24, metalness: 0.76, clearcoat: 0.65 },
+      trim: { color: '#cbd5e1', roughness: 0.18, metalness: 0.90, clearcoat: 0.5 },
+      steel: { color: '#d8b4fe', roughness: 0.16, metalness: 0.80, emissive: '#9333ea', emissiveIntensity: 0.9 },
+      shatterColor: '#9333ea',
+    },
+  },
+  hero_batman: {
+    w: {
+      primary: { color: '#94a3b8', roughness: 0.28, metalness: 0.62, clearcoat: 0.45 },
+      trim: { color: '#eab308', roughness: 0.22, metalness: 0.84, clearcoat: 0.4 },
+      steel: { color: '#e2e8f0', roughness: 0.16, metalness: 0.88, clearcoat: 0.4 },
+      shatterColor: '#94a3b8',
+    },
+    b: {
+      primary: { color: '#12141a', roughness: 0.26, metalness: 0.58, clearcoat: 0.55 },
+      trim: { color: '#d4a017', roughness: 0.24, metalness: 0.84, clearcoat: 0.35 },
+      steel: { color: '#64748b', roughness: 0.18, metalness: 0.88, clearcoat: 0.35 },
+      shatterColor: '#1e293b',
+    },
+  },
+  hero_wonderwoman: {
+    w: {
+      primary: { color: '#b91c1c', roughness: 0.26, metalness: 0.44, clearcoat: 0.5 },
+      trim: { color: '#f5c451', roughness: 0.18, metalness: 0.90, clearcoat: 0.45 },
+      steel: { color: '#eef2ff', roughness: 0.14, metalness: 0.92, emissive: '#fde047', emissiveIntensity: 0.35 },
+      shatterColor: '#f59e0b',
+    },
+    b: {
+      primary: { color: '#1e293b', roughness: 0.24, metalness: 0.66, clearcoat: 0.55 },
+      trim: { color: '#d4af37', roughness: 0.22, metalness: 0.88, clearcoat: 0.4 },
+      steel: { color: '#cbd5e1', roughness: 0.16, metalness: 0.90, clearcoat: 0.4 },
+      shatterColor: '#d4af37',
+    },
+  },
+  hero_superman: {
+    w: {
+      primary: { color: '#1d4ed8', roughness: 0.24, metalness: 0.50, clearcoat: 0.6 },
+      trim: { color: '#dc2626', roughness: 0.22, metalness: 0.65, clearcoat: 0.45 },
+      steel: { color: '#e0f2fe', roughness: 0.14, metalness: 0.65, emissive: '#38bdf8', emissiveIntensity: 0.55 },
+      shatterColor: '#38bdf8',
+    },
+    b: {
+      primary: { color: '#131722', roughness: 0.22, metalness: 0.68, clearcoat: 0.65 },
+      trim: { color: '#e2e8f0', roughness: 0.16, metalness: 0.90, clearcoat: 0.5 },
+      steel: { color: '#fecaca', roughness: 0.16, metalness: 0.78, emissive: '#ef4444', emissiveIntensity: 0.8 },
+      shatterColor: '#ef4444',
+    },
+  },
+  hero_greenlantern: {
+    w: {
+      primary: { color: '#10b981', roughness: 0.20, metalness: 0.56, clearcoat: 0.7 },
+      trim: { color: '#d1fae5', roughness: 0.18, metalness: 0.72, emissive: '#10b981', emissiveIntensity: 0.6 },
+      steel: { color: '#a7f3d0', roughness: 0.14, metalness: 0.65, emissive: '#22c55e', emissiveIntensity: 1.15 },
+      shatterColor: '#10b981',
+    },
+    b: {
+      primary: { color: '#0c291e', roughness: 0.24, metalness: 0.60, clearcoat: 0.65 },
+      trim: { color: '#059669', roughness: 0.20, metalness: 0.76, emissive: '#10b981', emissiveIntensity: 0.55 },
+      steel: { color: '#6ee7b7', roughness: 0.16, metalness: 0.70, emissive: '#16a34a', emissiveIntensity: 0.95 },
+      shatterColor: '#059669',
+    },
+  },
+  hero_flash: {
+    w: {
+      primary: { color: '#dc2626', roughness: 0.20, metalness: 0.48, clearcoat: 0.75 },
+      trim: { color: '#facc15', roughness: 0.18, metalness: 0.86, emissive: '#eab308', emissiveIntensity: 0.55 },
+      steel: { color: '#fef08a', roughness: 0.15, metalness: 0.72, emissive: '#facc15', emissiveIntensity: 1.0 },
+      shatterColor: '#facc15',
+    },
+    b: {
+      primary: { color: '#2b1215', roughness: 0.22, metalness: 0.54, clearcoat: 0.7 },
+      trim: { color: '#ca8a04', roughness: 0.20, metalness: 0.85, emissive: '#dc2626', emissiveIntensity: 0.5 },
+      steel: { color: '#fca5a5', roughness: 0.16, metalness: 0.74, emissive: '#ef4444', emissiveIntensity: 0.95 },
+      shatterColor: '#ef4444',
+    },
+  },
+  hero_aquaman: {
+    w: {
+      primary: { color: '#eab308', roughness: 0.22, metalness: 0.82, clearcoat: 0.55 },
+      trim: { color: '#0d9488', roughness: 0.24, metalness: 0.70, clearcoat: 0.45 },
+      steel: { color: '#fef08a', roughness: 0.14, metalness: 0.92, emissive: '#f59e0b', emissiveIntensity: 0.35 },
+      shatterColor: '#eab308',
+    },
+    b: {
+      primary: { color: '#0f292e', roughness: 0.26, metalness: 0.74, clearcoat: 0.5 },
+      trim: { color: '#b45309', roughness: 0.24, metalness: 0.84, clearcoat: 0.4 },
+      steel: { color: '#99f6e4', roughness: 0.16, metalness: 0.88, emissive: '#14b8a6', emissiveIntensity: 0.55 },
+      shatterColor: '#14b8a6',
+    },
+  },
+  hero_joker: {
+    w: {
+      primary: { color: '#e2d9f3', roughness: 0.32, metalness: 0.28, clearcoat: 0.35 },
+      trim: { color: '#7e22ce', roughness: 0.26, metalness: 0.52, clearcoat: 0.3 },
+      steel: { color: '#86efac', roughness: 0.20, metalness: 0.68, emissive: '#22c55e', emissiveIntensity: 0.65 },
+      shatterColor: '#a855f7',
+    },
+    b: {
+      primary: { color: '#2a123f', roughness: 0.28, metalness: 0.42, clearcoat: 0.4 },
+      trim: { color: '#16a34a', roughness: 0.22, metalness: 0.68, emissive: '#22c55e', emissiveIntensity: 0.5 },
+      steel: { color: '#fda4af', roughness: 0.18, metalness: 0.78, emissive: '#e11d48', emissiveIntensity: 0.65 },
+      shatterColor: '#22c55e',
+    },
+  },
+};
+
+function getExpectedDefaultPresetForStyle(style) {
+  if (!style || style === 'wizard_stone') return 'wizard_stone';
+  if (style === 'futuristic') return 'cyber_neon';
+  if (style === 'medieval') return 'noble_wood';
+  if (style === 'marvel_heroes' || style === 'marvel_vs_dc') return 'marvel_avengers';
+  if (style === 'dc_heroes') return 'dc_justice';
+  if (style.startsWith('hero_')) {
+    return Object.values(DC_ROLE_MAP).includes(style) || style === 'hero_joker'
+      ? 'dc_justice'
+      : 'marvel_avengers';
+  }
+  return 'marble_imperial';
+}
+
+export function resolveWizardThemePalette(effectiveStyle, colorSide, pieceConfig) {
+  if (pieceConfig?.customOverride) return null;
+  if (pieceConfig?.preset) {
+    const expected = getExpectedDefaultPresetForStyle(pieceConfig.style || effectiveStyle);
+    if (pieceConfig.preset !== expected) return null;
+  }
+  const entry = WIZARD_STYLE_PALETTES[effectiveStyle] || WIZARD_STYLE_PALETTES.wizard_stone;
+  return entry[colorSide === 'b' ? 'b' : 'w'] || entry.w;
 }
 
 export function getHeroStyleBadgeText(style, type, colorSide) {
@@ -197,8 +504,8 @@ export const MATERIAL_PRESETS = {
   },
 };
 
-export function createDefaultPieceConfig(style = 'staunton', presetId = 'marble_imperial') {
-  const preset = MATERIAL_PRESETS[presetId] || MATERIAL_PRESETS.marble_imperial;
+export function createDefaultPieceConfig(style = 'wizard_stone', presetId = 'wizard_stone') {
+  const preset = MATERIAL_PRESETS[presetId] || MATERIAL_PRESETS.wizard_stone;
   return {
     style,
     preset: presetId,
@@ -211,18 +518,19 @@ export function createDefaultPieceConfig(style = 'staunton', presetId = 'marble_
     transmission: preset.transmission,
     clearcoat: preset.clearcoat,
     heightScale: 1.0,
+    customOverride: false,
   };
 }
 
 export function createDefaultCustomization() {
   const pieces = {};
   for (const type of PIECE_TYPES) {
-    pieces[type] = createDefaultPieceConfig('staunton', 'marble_imperial');
+    pieces[type] = createDefaultPieceConfig('wizard_stone', 'wizard_stone');
   }
   return { pieces };
 }
 
-export function createHeroSetCustomization(setId = 'staunton') {
+export function createHeroSetCustomization(setId = 'wizard_stone') {
   let presetId = 'marble_imperial';
   if (setId === 'wizard_stone') presetId = 'wizard_stone';
   else if (setId === 'marvel_heroes' || setId === 'marvel_vs_dc') presetId = 'marvel_avengers';
@@ -230,7 +538,7 @@ export function createHeroSetCustomization(setId = 'staunton') {
   else if (setId === 'futuristic') presetId = 'cyber_neon';
   else if (setId === 'medieval') presetId = 'noble_wood';
 
-  const validStyle = GEOMETRY_STYLES[setId] ? setId : 'staunton';
+  const validStyle = GEOMETRY_STYLES[setId] ? setId : 'wizard_stone';
   const pieces = {};
   for (const type of PIECE_TYPES) {
     pieces[type] = createDefaultPieceConfig(validStyle, presetId);
@@ -860,33 +1168,22 @@ export function buildChessPiece3D(type, colorSide, pieceConfig) {
   const effectiveStyle = resolveEffectiveStyle(cfg.style, type, colorSide);
   const hScale = Number(cfg.heightScale || 1.0);
 
-  if (effectiveStyle === 'wizard_stone') {
-    if (hasWizardPieceTemplate(type)) {
-      const rigged = cloneWizardPiece(type, colorSide, cfg);
-      if (rigged) {
-        rigged.scale.set(1, hScale, 1);
-        return rigged;
-      }
+  if (hasWizardPieceTemplate(type)) {
+    const themePalette = resolveWizardThemePalette(effectiveStyle, colorSide, cfg);
+    const rigged = cloneWizardPiece(type, colorSide, cfg, themePalette);
+    if (rigged) {
+      rigged.scale.set(1, hScale, 1);
+      rigged.userData.effectiveStyle = effectiveStyle;
+      return rigged;
     }
-    const { mainMat, accentMat } = buildMaterials(colorSide, {
-      ...createDefaultPieceConfig('medieval', 'wizard_stone'),
-      ...cfg,
-    });
-    const fallbackGroup = buildMedievalPiece(type, colorSide, mainMat, accentMat);
-    fallbackGroup.scale.set(1, hScale, 1);
-    fallbackGroup.userData = {
-      type,
-      color: colorSide,
-      effectiveStyle: 'wizard_stone',
-      isWizardFallback: true,
-    };
-    return fallbackGroup;
   }
 
   const { mainMat, accentMat } = buildMaterials(colorSide, cfg);
 
   let group;
-  if (effectiveStyle.startsWith('hero_')) {
+  if (effectiveStyle === 'wizard_stone') {
+    group = buildMedievalPiece(type, colorSide, mainMat, accentMat);
+  } else if (effectiveStyle.startsWith('hero_')) {
     group = buildHeroPiece(effectiveStyle, type, colorSide, mainMat, accentMat);
   } else {
     switch (effectiveStyle) {
@@ -907,7 +1204,13 @@ export function buildChessPiece3D(type, colorSide, pieceConfig) {
   }
 
   group.scale.set(1, hScale, 1);
-  group.userData = { type, color: colorSide, effectiveStyle };
+  group.userData = {
+    type,
+    color: colorSide,
+    effectiveStyle,
+    isWizardFallback: true,
+    shatterColor: colorSide === 'w' ? cfg.whiteColor || '#e6dfd0' : cfg.blackColor || '#222630',
+  };
   return group;
 }
 

@@ -12,6 +12,9 @@ import {
   loadAllWizardAssets,
   createCathedralPMREMEnvironment,
   enforceCathedralBoundsAndSolidColumns,
+  hasWizardPieceTemplate,
+  applyCathedralVariant,
+  getCachedWizardMat,
 } from './wizardAssets.js';
 
 export const LIGHTING_MODES = {
@@ -78,6 +81,63 @@ export const BOARD_THEMES = {
     roughness: 0.34,
     metalness: 0.10,
     isCathedral: true,
+    cathedralVariant: 'gothic_cathedral',
+  },
+  cathedral_crimson: {
+    id: 'cathedral_crimson',
+    label: 'Catedral de Sangue (Eclipse)',
+    lightSquare: '#e8c5c8',
+    darkSquare: '#1f0e13',
+    frame: '#1a0a0f',
+    frameAccent: '#d9384a',
+    groutColor: '#14060a',
+    bgColor: '#120508',
+    roughness: 0.32,
+    metalness: 0.14,
+    isCathedral: true,
+    cathedralVariant: 'cathedral_crimson',
+  },
+  cathedral_frost: {
+    id: 'cathedral_frost',
+    label: 'Catedral Gélida (Inverno)',
+    lightSquare: '#d8e8f5',
+    darkSquare: '#101f30',
+    frame: '#0d1826',
+    frameAccent: '#56c4ff',
+    groutColor: '#0a121d',
+    bgColor: '#07111c',
+    roughness: 0.28,
+    metalness: 0.16,
+    isCathedral: true,
+    cathedralVariant: 'cathedral_frost',
+  },
+  cathedral_emerald: {
+    id: 'cathedral_emerald',
+    label: 'Catedral Esmeralda (Arcana)',
+    lightSquare: '#cbe3d4',
+    darkSquare: '#0e2117',
+    frame: '#0a1811',
+    frameAccent: '#22d37a',
+    groutColor: '#07120c',
+    bgColor: '#06120b',
+    roughness: 0.32,
+    metalness: 0.12,
+    isCathedral: true,
+    cathedralVariant: 'cathedral_emerald',
+  },
+  cathedral_solar: {
+    id: 'cathedral_solar',
+    label: 'Catedral Solar (Dourada)',
+    lightSquare: '#f2e5c6',
+    darkSquare: '#291e0e',
+    frame: '#1f1609',
+    frameAccent: '#f6c445',
+    groutColor: '#140e05',
+    bgColor: '#140e06',
+    roughness: 0.30,
+    metalness: 0.16,
+    isCathedral: true,
+    cathedralVariant: 'cathedral_solar',
   },
   dark_obsidian: {
     id: 'dark_obsidian',
@@ -238,7 +298,7 @@ function createProceduralTileTexture(hexColor, isLight, themeId, squareLabel) {
       ctx.bezierCurveTo(85, y + Math.sin(i) * 8, 170, y - Math.cos(i) * 8, 256, y);
       ctx.stroke();
     }
-  } else if (themeId === 'marble_royal' || themeId === 'crystal_glass' || themeId === 'gothic_cathedral') {
+  } else if (themeId === 'marble_royal' || themeId === 'crystal_glass' || BOARD_THEMES[themeId]?.isCathedral) {
     ctx.strokeStyle = isLight ? 'rgba(71, 85, 105, 0.14)' : 'rgba(226, 232, 240, 0.10)';
     ctx.lineWidth = 1.6;
     for (let i = 0; i < 8; i++) {
@@ -344,7 +404,8 @@ export class Scene3D {
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this._roomEnvTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     pmrem.dispose();
-    this._cathedralEnvTex = createCathedralPMREMEnvironment(this.renderer);
+    this._cathedralEnvTex = createCathedralPMREMEnvironment(this.renderer, 'gothic_cathedral');
+    this._cathedralEnvCache = { gothic_cathedral: this._cathedralEnvTex };
     this.scene.environment = this._cathedralEnvTex;
     if ('environmentIntensity' in this.scene) {
       this.scene.environmentIntensity = 0.24;
@@ -566,11 +627,12 @@ export class Scene3D {
   }
 
   _isCathedralActive() {
-    return this.themeId === 'gothic_cathedral' && Boolean(this.cathedralGroup);
+    return Boolean(BOARD_THEMES[this.themeId]?.isCathedral && this.cathedralGroup);
   }
 
   _applyCathedralVisibility() {
-    const isCathedralTheme = this.themeId === 'gothic_cathedral';
+    const theme = BOARD_THEMES[this.themeId];
+    const isCathedralTheme = Boolean(theme?.isCathedral);
     const showCathedral = isCathedralTheme && Boolean(this.cathedralGroup);
 
     if (this.cathedralGroup) {
@@ -587,6 +649,12 @@ export class Scene3D {
     if (this.floorMesh) this.floorMesh.visible = !isCathedralTheme;
 
     if (showCathedral) {
+      const variantId = theme?.cathedralVariant || 'gothic_cathedral';
+      applyCathedralVariant(variantId);
+      if (!this._cathedralEnvCache[variantId]) {
+        this._cathedralEnvCache[variantId] = createCathedralPMREMEnvironment(this.renderer, variantId);
+      }
+      this._cathedralEnvTex = this._cathedralEnvCache[variantId];
       this.scene.environment = this._cathedralEnvTex;
       if ('environmentIntensity' in this.scene) {
         this.scene.environmentIntensity = 0.24;
@@ -742,19 +810,25 @@ export class Scene3D {
         }
       }
 
-      // Moldura dourada esculpida ao redor do tabuleiro 8x8
+      // Moldura esculpida ao redor do tabuleiro 8x8
       const halfB = 4.0 * SQUARE_SIZE;
       const rimW = 0.176;
       const rimH = 0.123;
       const horizGeo = new THREE.BoxGeometry(halfB * 2 + rimW * 2, rimH, rimW);
       const vertGeo = new THREE.BoxGeometry(rimW, rimH, halfB * 2);
+      const rimMat = getCachedWizardMat({
+        color: theme.frameAccent || '#d4af37',
+        roughness: 0.26,
+        metalness: 0.86,
+        clearcoat: 0.2,
+      });
       for (const s of [-1, 1]) {
-        const hBar = new THREE.Mesh(horizGeo, WIZARD_SHARED_MATS.goldTrimMat);
+        const hBar = new THREE.Mesh(horizGeo, rimMat);
         hBar.position.set(0, -rimH * 0.45, s * (halfB + rimW * 0.5));
         hBar.receiveShadow = true;
         this.boardGroup.add(hBar);
 
-        const vBar = new THREE.Mesh(vertGeo, WIZARD_SHARED_MATS.goldTrimMat);
+        const vBar = new THREE.Mesh(vertGeo, rimMat);
         vBar.position.set(s * (halfB + rimW * 0.5), -rimH * 0.45, 0);
         vBar.receiveShadow = true;
         this.boardGroup.add(vBar);
@@ -1365,7 +1439,7 @@ export class Scene3D {
     const sourcePiece = this.pieceMeshes.get(this.selectedSquare);
     const { type, color } = sourcePiece.userData;
     const pieceCfg = this.lastCustomization?.pieces?.[type];
-    const cacheKey = `${type}:${color}:${pieceCfg?.style || 'staunton'}:${pieceCfg?.heightScale || 1}`;
+    const cacheKey = `${type}:${color}:${pieceCfg?.style || 'wizard_stone'}:${pieceCfg?.heightScale || 1}:${hasWizardPieceTemplate(type) ? 1 : 0}`;
 
     const isCapture = Boolean(this.legalMoveTargets.get(targetSquare)?.captured);
     const ghostMat = this._getGhostMaterial(isCapture);
@@ -1547,14 +1621,13 @@ export class Scene3D {
   spawnStoneShatter(worldPos, colorSide, customHex = null, shardCount = 32) {
     const S = WIZARD_SCALE;
     let mat = colorSide === 'w' ? WIZARD_SHARED_MATS.whitePieceMat : WIZARD_SHARED_MATS.blackPieceMat;
-    let ownMat = false;
     if (customHex) {
-      mat = new THREE.MeshStandardMaterial({
-        color: customHex,
+      const hexStr = typeof customHex === 'number' ? `#${customHex.toString(16).padStart(6, '0')}` : String(customHex);
+      mat = getCachedWizardMat({
+        color: hexStr,
         roughness: 0.35,
-        metalness: 0.15,
+        metalness: 0.18,
       });
-      ownMat = true;
     }
 
     for (let i = 0; i < shardCount; i++) {
@@ -1570,7 +1643,7 @@ export class Scene3D {
       this.particlesGroup.add(frag);
       this.shatterDebris.push({
         mesh: frag,
-        ownMat,
+        ownMat: false,
         baseScale,
         vel: new THREE.Vector3(
           (Math.random() - 0.5) * 2.2 * S,
@@ -1593,10 +1666,18 @@ export class Scene3D {
     this.markShadowDirty();
   }
 
-  _spawnKingFallImpact(worldPos, colorSide) {
+  _spawnKingFallImpact(worldPos, colorSide, customHex = null) {
     const S = WIZARD_SCALE;
-    const mat =
+    let mat =
       colorSide === 'w' ? WIZARD_SHARED_MATS.whitePieceMat : WIZARD_SHARED_MATS.blackPieceMat;
+    if (customHex) {
+      const hexStr = typeof customHex === 'number' ? `#${customHex.toString(16).padStart(6, '0')}` : String(customHex);
+      mat = getCachedWizardMat({
+        color: hexStr,
+        roughness: 0.35,
+        metalness: 0.18,
+      });
+    }
     for (let i = 0; i < 18; i++) {
       const baseScale = (0.015 + Math.random() * 0.028) * S;
       const frag = new THREE.Mesh(this._sharedShardGeo, mat);
@@ -1686,7 +1767,8 @@ export class Scene3D {
           this.pieceMeshes.delete(captureSquare);
           this.spawnStoneShatter(
             new THREE.Vector3(capPos.x, 0, capPos.z),
-            capturedGroup.userData?.color || 'b'
+            capturedGroup.userData?.color || 'b',
+            capturedGroup.userData?.shatterColor || null
           );
           moveAnim.onClash?.();
           moveAnim.onImpact?.();
@@ -2168,7 +2250,11 @@ export class Scene3D {
           if (isCapture && capturedGroup && !shatterTriggered) {
             shatterTriggered = true;
             this.piecesGroup.remove(capturedGroup);
-            this.spawnStoneShatter(defenderPos, capturedGroup.userData?.color || 'b');
+            this.spawnStoneShatter(
+              defenderPos,
+              capturedGroup.userData?.color || 'b',
+              capturedGroup.userData?.shatterColor || null
+            );
             moveAnim.onClash?.();
             moveAnim.onImpact?.();
           }
@@ -2291,7 +2377,11 @@ export class Scene3D {
           if (capturedGroup && capturedGroup.parent) {
             this.piecesGroup.remove(capturedGroup);
           }
-          this.spawnStoneShatter(defenderPos, capturedGroup?.userData?.color || 'b');
+          this.spawnStoneShatter(
+            defenderPos,
+            capturedGroup?.userData?.color || 'b',
+            capturedGroup?.userData?.shatterColor || null
+          );
           moveAnim.onImpact?.();
         }
 
@@ -3093,7 +3183,7 @@ export class Scene3D {
             0,
             homePos.z + fallDirZ * 0.45 * S
           );
-          this._spawnKingFallImpact(crownImpactPos, defeatedColor);
+          this._spawnKingFallImpact(crownImpactPos, defeatedColor, kingGroup.userData?.shatterColor || null);
           this.spawnLandingShockwave(crownImpactPos.x, crownImpactPos.z, '#d4af37');
           callbacks.onKingImpact?.();
         }
