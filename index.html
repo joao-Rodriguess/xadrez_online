@@ -18,11 +18,26 @@
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>
+    <!-- Loading Overlay (Cathedral & Sculpted Pieces) -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+      <div class="loader-title">CHESS 3D ROYALE</div>
+      <div class="loader-bar-wrap">
+        <div class="loader-bar" id="loader-bar"></div>
+      </div>
+      <div id="loader-text">Invocando Catedral Gótica &amp; Peças Esculpidas...</div>
+    </div>
+
+    <button id="btn-restore-ui" class="btn btn-primary restore-ui-btn" title="Mostrar Interface [H]">
+      👁 Mostrar UI [H]
+    </button>
+
     <div id="app">
-      <!-- Top Bar -->
+      <!-- Top Bar (Visible only during match / outside Main Menu) -->
       <header class="topbar">
         <div class="brand">
-          <button id="btn-open-menu" class="btn btn-ghost btn-menu-trigger" title="Abrir Menu Principal">☰ Menu</button>
+          <button id="btn-open-menu" class="btn btn-ghost btn-menu-trigger" title="Abrir Menu Principal">
+            ☰ Menu <span id="friends-notif-badge" class="notif-badge hidden">0</span>
+          </button>
           <span class="brand-crown">♔</span>
           <div>
             <h1>CHESS 3D ROYALE</h1>
@@ -32,29 +47,29 @@
 
         <nav class="top-actions">
           <button id="btn-new-game" class="btn btn-primary">Nova Partida</button>
-          <button id="btn-open-academy" class="btn btn-ghost">Academia</button>
-          <button id="btn-open-friends" class="btn btn-ghost">Amigos <span id="friends-notif-badge" class="notif-badge hidden">0</span></button>
-          <button id="btn-open-profile" class="btn btn-ghost" title="Perfil, ELO, Histórico e Conquistas">Perfil • 1000</button>
-          <button id="btn-piece-studio" class="btn btn-ghost">Peças 3D</button>
-          <button id="btn-online-lobby" class="btn btn-ghost">Multiplayer</button>
+          <button id="btn-hide-ui" class="btn btn-ghost" title="Ocultar HUD Cinemático [H]">Ocultar UI [H]</button>
           <button id="btn-lighting-toggle" class="btn btn-ghost" title="Alternar iluminação do jogo (Sem Luz / Penumbra / Com Luz)">◐ Luz: Penumbra</button>
           <button id="btn-music-toggle" class="btn btn-ghost" title="Trocar ou pausar música da partida">♪ Noturno</button>
-          <button id="btn-firebase-config" class="btn btn-ghost" title="Preferências e Servidor">Ajustes</button>
           <button id="btn-sound-toggle" class="btn btn-ghost" title="Ativar/Desativar Som">Som</button>
+          <button id="btn-firebase-config" class="btn btn-ghost" title="Preferências, Câmera e Servidor">Ajustes</button>
           <button id="btn-fullscreen-toggle" class="btn btn-ghost" title="Ativar/Sair da Tela Cheia">⛶ Tela Cheia</button>
         </nav>
       </header>
 
-      <!-- Main Menu Screen Overlay -->
+      <!-- Main Menu Screen Overlay (Single Unified Entry Menu) -->
       <section id="main-menu-screen" class="main-menu-screen">
         <div class="menu-shell">
           <div class="menu-header">
             <div class="menu-logo-badge">♔</div>
             <div>
               <h2 class="menu-title">CHESS 3D ROYALE</h2>
-              <p class="menu-subtitle">Tabuleiro Tridimensional • IA 6 Níveis • Academia • Salas Privadas</p>
+              <p class="menu-subtitle">Catedral Gótica 3D • Duelos Cinemáticos • IA 6 Níveis • Academia • Online</p>
             </div>
-            <span id="menu-status-pill" class="badge badge-local">Pronto</span>
+            <div class="menu-header-utils">
+              <span id="menu-status-pill" class="badge badge-local">Pronto</span>
+              <button id="btn-menu-sound" class="btn btn-xs btn-ghost" title="Ativar/Desativar Som">Som</button>
+              <button id="btn-menu-fullscreen" class="btn btn-xs btn-ghost" title="Tela Cheia">⛶</button>
+            </div>
           </div>
 
           <button id="btn-resume-game" class="menu-resume-btn hidden">
@@ -62,30 +77,13 @@
             <small id="resume-match-summary">Retornar ao tabuleiro</small>
           </button>
 
-          <div class="menu-grid">
+          <div class="menu-section-label">Modos de Jogo</div>
+          <div class="menu-grid menu-grid-3">
             <button class="menu-card" data-menu-action="bot">
               <div class="menu-card-icon">♞</div>
               <div class="menu-card-body">
                 <strong>Jogar vs Mestres (IA)</strong>
-                <p>Desafie 6 níveis (Sofia até Omega ~2600+ ELO) com Modo Coach de evolução.</p>
-              </div>
-              <span class="menu-card-arrow">→</span>
-            </button>
-
-            <button class="menu-card" data-menu-action="academy">
-              <div class="menu-card-icon">◈</div>
-              <div class="menu-card-body">
-                <strong>Academia de Xadrez 3D</strong>
-                <p>46 lições interativas guiadas: aberturas, armadilhas, táticas, mates, finais e enciclopédia.</p>
-              </div>
-              <span class="menu-card-arrow">→</span>
-            </button>
-
-            <button class="menu-card" data-menu-action="friends">
-              <div class="menu-card-icon">☍</div>
-              <div class="menu-card-body">
-                <strong>Amigos &amp; Desafios Online</strong>
-                <p>Adicione amigos pela tag (#), acompanhe status online em tempo real e desafie diretamente.</p>
+                <p>6 níveis (Sofia até Omega ~2600+ ELO) com Modo Coach.</p>
               </div>
               <span class="menu-card-arrow">→</span>
             </button>
@@ -94,7 +92,7 @@
               <div class="menu-card-icon">⇄</div>
               <div class="menu-card-body">
                 <strong>Partida Rápida Online</strong>
-                <p>Pareamento automático na nuvem para jogar contra oponentes disponíveis.</p>
+                <p>Pareamento automático na nuvem em tempo real.</p>
               </div>
               <span class="menu-card-arrow">→</span>
             </button>
@@ -103,16 +101,7 @@
               <div class="menu-card-icon">◎</div>
               <div class="menu-card-body">
                 <strong>Salas Privadas &amp; Links</strong>
-                <p>Crie sala fechada com senha única no link ou entre por código e acompanhamento ao vivo.</p>
-              </div>
-              <span class="menu-card-arrow">→</span>
-            </button>
-
-            <button class="menu-card" data-menu-action="puzzles">
-              <div class="menu-card-icon">♝</div>
-              <div class="menu-card-body">
-                <strong>Desafios Táticos</strong>
-                <p>Posições selecionadas de mate em 1, mate em 2 e sacrifícios sobre o tabuleiro.</p>
+                <p>Sala fechada com senha única ou entrada por código.</p>
               </div>
               <span class="menu-card-arrow">→</span>
             </button>
@@ -121,7 +110,16 @@
               <div class="menu-card-icon">♜</div>
               <div class="menu-card-body">
                 <strong>Local 2 Jogadores</strong>
-                <p>Partida presencial no mesmo dispositivo com giro de câmera opcional.</p>
+                <p>Partida presencial com giro automático opcional.</p>
+              </div>
+              <span class="menu-card-arrow">→</span>
+            </button>
+
+            <button class="menu-card" data-menu-action="puzzles">
+              <div class="menu-card-icon">♝</div>
+              <div class="menu-card-body">
+                <strong>Desafios Táticos</strong>
+                <p>Posições selecionadas de mate em 1, mate em 2 e sacrifícios.</p>
               </div>
               <span class="menu-card-arrow">→</span>
             </button>
@@ -130,16 +128,28 @@
               <div class="menu-card-icon">⚖</div>
               <div class="menu-card-body">
                 <strong>Assistir Bot vs Bot</strong>
-                <p>Acompanhe dois motores jogando com ritmo estável e gráfico de vantagem.</p>
+                <p>Acompanhe dois motores duelando com análise ao vivo.</p>
+              </div>
+              <span class="menu-card-arrow">→</span>
+            </button>
+          </div>
+
+          <div class="menu-section-label">Estudar, Social &amp; Carreira</div>
+          <div class="menu-grid">
+            <button class="menu-card" data-menu-action="academy">
+              <div class="menu-card-icon">◈</div>
+              <div class="menu-card-body">
+                <strong>Academia de Xadrez 3D</strong>
+                <p>46 lições guiadas: aberturas, armadilhas, táticas, mates e enciclopédia.</p>
               </div>
               <span class="menu-card-arrow">→</span>
             </button>
 
-            <button class="menu-card" data-menu-action="studio">
-              <div class="menu-card-icon">♛</div>
+            <button class="menu-card" data-menu-action="friends">
+              <div class="menu-card-icon">☍</div>
               <div class="menu-card-body">
-                <strong>Estúdio de Peças 3D</strong>
-                <p>Personalize estilo, acabamento, cores e escala de cada peça do conjunto.</p>
+                <strong>Amigos &amp; Desafios Online <span id="menu-friends-notif-badge" class="notif-badge hidden">0</span></strong>
+                <p>Adicione amigos pela tag (#), veja quem está online e desafie.</p>
               </div>
               <span class="menu-card-arrow">→</span>
             </button>
@@ -147,8 +157,8 @@
             <button class="menu-card" data-menu-action="profile">
               <div class="menu-card-icon">★</div>
               <div class="menu-card-body">
-                <strong>Perfil, ELO &amp; Histórico</strong>
-                <p>Acompanhe seu rating ELO, medalhas desbloqueadas e reveja partidas salvas em 3D.</p>
+                <strong>Perfil, ELO &amp; Histórico <span id="menu-profile-elo-pill" class="badge badge-demo">1000 ELO</span></strong>
+                <p>Rating ELO, medalhas desbloqueadas e replay de partidas em 3D.</p>
               </div>
               <span class="menu-card-arrow">→</span>
             </button>
@@ -156,8 +166,20 @@
             <button class="menu-card" data-menu-action="import">
               <div class="menu-card-icon">▤</div>
               <div class="menu-card-body">
-                <strong>Importar FEN / PGN</strong>
-                <p>Carregue qualquer posição ou partida real para analisar no tabuleiro 3D ou jogar contra a IA.</p>
+                <strong>Importar FEN / PGN &amp; Diretor</strong>
+                <p>Carregue posições, partidas reais ou roteiros passo a passo em 3D.</p>
+              </div>
+              <span class="menu-card-arrow">→</span>
+            </button>
+          </div>
+
+          <div class="menu-section-label">Personalização</div>
+          <div class="menu-grid">
+            <button class="menu-card" data-menu-action="studio">
+              <div class="menu-card-icon">♛</div>
+              <div class="menu-card-body">
+                <strong>Estúdio de Peças 3D</strong>
+                <p>Pedra Esculpida (Wizard), Marvel, DC, Staunton e materiais PBR.</p>
               </div>
               <span class="menu-card-arrow">→</span>
             </button>
@@ -165,8 +187,8 @@
             <button class="menu-card" data-menu-action="settings">
               <div class="menu-card-icon">⚙</div>
               <div class="menu-card-body">
-                <strong>Ajustes & Iluminação</strong>
-                <p>Escolha modo com ou sem luz, tema do tabuleiro, áudio e status na nuvem.</p>
+                <strong>Ajustes, Câmera &amp; Iluminação</strong>
+                <p>Capturas cinemáticas, velocidade WASD, música, luz e nuvem.</p>
               </div>
               <span class="menu-card-arrow">→</span>
             </button>
@@ -179,24 +201,12 @@
                 <select id="menu-piece-set-select" class="select-compact"></select>
               </div>
               <div class="menu-footer-item">
-                <label for="menu-board-theme-select">Tabuleiro:</label>
+                <label for="menu-board-theme-select">Cenário:</label>
                 <select id="menu-board-theme-select" class="select-compact"></select>
               </div>
-              <div class="menu-footer-item">
-                <label for="menu-lighting-select">Iluminação:</label>
-                <select id="menu-lighting-select" class="select-compact"></select>
-              </div>
-              <div class="menu-footer-item">
-                <label for="menu-music-select">Música:</label>
-                <select id="menu-music-select" class="select-compact"></select>
-              </div>
-              <label class="toggle-chip" title="Ativar/desativar animações de luz nos destinos possíveis">
-                <input type="checkbox" id="chk-menu-light-guides" checked />
-                <span>Guias de Luz</span>
-              </label>
             </div>
             <div class="menu-footer-item">
-              <span class="hint-text">Arraste fora das peças para girar a câmera • Role para dar zoom</span>
+              <span class="hint-text">Arraste para girar • WASD+R/F: Voar • Shift+Arraste: Travar eixo</span>
             </div>
           </div>
         </div>
@@ -216,30 +226,30 @@
           <!-- Floating Camera & Board Theme Controls -->
           <div class="floating-controls">
             <div class="control-group">
-              <button class="cam-btn" data-cam="w" title="Vista das Brancas">Brancas</button>
-              <button class="cam-btn" data-cam="b" title="Vista das Pretas">Pretas</button>
-              <button class="cam-btn" data-cam="top" title="Vista Tática Superior">Topo</button>
+              <button class="cam-btn active" data-cam="player" title="Vista do Jogador (clique novamente para inverter Brancas/Pretas)">Jogador</button>
+              <button class="cam-btn" data-cam="top" title="Vista Superior (clique novamente para inverter)">Topo</button>
+              <button class="cam-btn" data-cam="side" title="Vista Lateral (clique novamente para alternar Leste/Oeste)">Lateral</button>
+              <button class="cam-btn" data-cam="wide" title="Vista Ampla da Catedral (clique novamente para alternar Norte/Sul)">Catedral</button>
               <button class="cam-btn" data-cam="cinematic" title="Ângulo Cinemático">Cinema</button>
             </div>
             <div class="control-group">
               <label for="piece-set-select" class="sr-only">Conjunto de Peças</label>
-              <select id="piece-set-select" class="select-compact" title="Tema das Peças 3D (Clássico / Marvel / DC)"></select>
+              <select id="piece-set-select" class="select-compact" title="Tema das Peças 3D (Wizard / Clássico / Marvel / DC)"></select>
               <label for="board-theme-select" class="sr-only">Tema do Tabuleiro</label>
-              <select id="board-theme-select" class="select-compact" title="Tema do Tabuleiro 3D"></select>
-              <label for="lighting-mode-select" class="sr-only">Iluminação</label>
-              <select id="lighting-mode-select" class="select-compact" title="Modo de Iluminação"></select>
-              <label for="music-track-select" class="sr-only">Trilha Musical</label>
-              <select id="music-track-select" class="select-compact" title="Faixa de Música da Partida"></select>
+              <select id="board-theme-select" class="select-compact" title="Cenário e Tema do Tabuleiro 3D"></select>
               <button id="btn-threat-map" class="cam-btn" title="Mostrar/ocultar mapa de casas atacadas e defendidas">Ameaças</button>
               <label class="toggle-chip" title="Ativar/desativar animações de luz nos destinos possíveis">
                 <input type="checkbox" id="chk-light-guides" checked />
-                <span>Guias de Luz</span>
+                <span>Guias</span>
               </label>
               <label class="toggle-chip" title="Girar câmera automaticamente a cada turno em modo local">
                 <input type="checkbox" id="chk-auto-flip" />
                 <span>Auto-Giro</span>
               </label>
             </div>
+          </div>
+          <div id="controls-hint" class="controls-hint">
+            WASD+R/F: Voar • Q/E ou Shift+Setas: Girar • Shift+Arraste: Travar eixo • V: Virar • H: Ocultar UI
           </div>
 
           <!-- Game Status Overlay Banner -->
@@ -248,15 +258,19 @@
 
           <!-- Game Over Card Overlay -->
           <div id="gameover-card" class="gameover-card hidden">
+            <div class="gameover-ornament">✦ &nbsp; Julgamento Real &nbsp; ✦</div>
             <div class="gameover-crown">♔</div>
             <h3 id="gameover-title">Fim de Partida</h3>
+            <div class="gameover-rule"></div>
             <p id="gameover-reason">Resultado</p>
             <div id="gameover-accuracy" class="gameover-accuracy hidden"></div>
             <div class="gameover-actions">
+              <button id="btn-gameover-replay-fall" class="btn btn-gold hidden">Rever Queda do Rei</button>
               <button id="btn-gameover-rematch" class="btn btn-primary">Jogar Novamente</button>
               <button id="btn-gameover-review" class="btn btn-ghost">Rever Partida</button>
               <button id="btn-gameover-studio" class="btn btn-ghost">Estúdio de Peças</button>
               <button id="btn-gameover-menu" class="btn btn-ghost">Menu Principal</button>
+              <button id="btn-gameover-dismiss" class="btn btn-ghost">Fechar</button>
             </div>
           </div>
         </section>
@@ -317,10 +331,30 @@
             </div>
           </div>
 
+          <!-- Director Mode Step-Through Bar -->
+          <div id="director-bar" class="director-bar hidden">
+            <div class="director-bar-head">
+              <strong>Modo Diretor 3D</strong>
+              <span id="director-step-label" class="badge badge-demo">0/0</span>
+            </div>
+            <div class="director-bar-actions">
+              <button id="btn-director-prev" class="btn btn-xs btn-ghost" title="Voltar lance">◀</button>
+              <button id="btn-director-play" class="btn btn-xs btn-ghost" title="Reproduzir automaticamente">▶ Auto</button>
+              <button id="btn-director-next" class="btn btn-xs btn-primary" title="Avançar próximo lance">Próximo ▶</button>
+              <button id="btn-director-exit" class="btn btn-xs btn-danger" title="Sair do Modo Diretor">✕</button>
+            </div>
+            <label class="toggle-chip" title="Mostra seleção e casas válidas por 0.6s antes do lance do roteiro">
+              <input type="checkbox" id="chk-director-premove" checked />
+              <span>Destaque pré-lance (0.6s)</span>
+            </label>
+          </div>
+
           <!-- Action Buttons -->
           <div class="match-actions">
-            <button id="btn-hint" class="btn btn-sm btn-ghost" title="Mostrar melhor lance sugerido">Dica</button>
-            <button id="btn-undo" class="btn btn-sm btn-ghost" title="Desfazer último lance">Desfazer</button>
+            <button id="btn-hint" class="btn btn-sm btn-ghost" title="Mostrar melhor lance sugerido [G]">Dica</button>
+            <button id="btn-ai-move" class="btn btn-sm btn-ghost" title="Fazer a IA jogar o próximo lance agora">Lance IA</button>
+            <button id="btn-side-toggle" class="btn btn-sm btn-ghost" title="Alternar entre jogar de Brancas ou Pretas">Jogar Pretas</button>
+            <button id="btn-undo" class="btn btn-sm btn-ghost" title="Desfazer último lance [Z]">Desfazer</button>
             <button id="btn-copy-pgn" class="btn btn-sm btn-ghost" title="Copiar PGN e FEN da partida">PGN</button>
             <button id="btn-draw" class="btn btn-sm btn-ghost hidden">Empate</button>
             <button id="btn-resign" class="btn btn-sm btn-danger">Desistir</button>
@@ -520,11 +554,12 @@
           <!-- Right: Piece Selector & PBR Controls -->
           <div class="studio-controls-col">
             <div class="hero-collections-bar">
-              <span class="hero-bar-label">Coleções Rápidas (Super-Heróis & Clássico)</span>
+              <span class="hero-bar-label">Coleções Rápidas (Wizard, Super-Heróis &amp; Clássico)</span>
               <div class="hero-collection-btns">
+                <button id="btn-preset-wizard" class="btn btn-xs btn-primary">Wizard 3D (Pedra)</button>
                 <button id="btn-preset-marvel" class="btn btn-xs btn-ghost">Marvel (Vingadores)</button>
                 <button id="btn-preset-dc" class="btn btn-xs btn-ghost">DC (Liga da Justiça)</button>
-                <button id="btn-preset-marvel-dc" class="btn btn-xs btn-primary">Marvel vs DC</button>
+                <button id="btn-preset-marvel-dc" class="btn btn-xs btn-ghost">Marvel vs DC</button>
                 <button id="btn-preset-classic" class="btn btn-xs btn-ghost">Clássico Staunton</button>
               </div>
             </div>
@@ -702,7 +737,21 @@
                 <input id="settings-music-volume" type="range" min="0" max="100" step="5" value="45" />
               </div>
             </div>
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label for="settings-cam-speed">Velocidade Câmera (WASD) <span id="val-cam-speed" class="mono">35%</span></label>
+                <input id="settings-cam-speed" type="range" min="1" max="200" step="1" value="35" />
+              </div>
+              <div class="form-row">
+                <label for="settings-rot-speed">Velocidade Rotação <span id="val-rot-speed" class="mono">35%</span></label>
+                <input id="settings-rot-speed" type="range" min="1" max="200" step="1" value="35" />
+              </div>
+            </div>
             <div class="settings-toggles">
+              <label class="toggle-chip">
+                <input type="checkbox" id="chk-settings-cinematic-captures" checked />
+                <span>Capturas Cinemáticas &amp; Duelo 3D</span>
+              </label>
               <label class="toggle-chip">
                 <input type="checkbox" id="chk-settings-sound" checked />
                 <span>Efeitos Sonoros</span>
@@ -909,8 +958,11 @@
           </div>
 
           <div class="form-row">
-            <label>Posições Famosas (1 clique)</label>
+            <label>Posições &amp; Roteiros Famosos (1 clique)</label>
             <div class="import-presets-row">
+              <button type="button" class="btn btn-xs btn-ghost" data-import-preset="scandinavian">Escandinava (Mate)</button>
+              <button type="button" class="btn btn-xs btn-ghost" data-import-preset="italian">Italiana</button>
+              <button type="button" class="btn btn-xs btn-ghost" data-import-preset="scholar">Mate do Pastor</button>
               <button type="button" class="btn btn-xs btn-ghost" data-import-preset="sicilian">Siciliana Najdorf</button>
               <button type="button" class="btn btn-xs btn-ghost" data-import-preset="lucena">Ponte de Lucena</button>
               <button type="button" class="btn btn-xs btn-ghost" data-import-preset="immortal">Partida Imortal</button>
@@ -923,6 +975,7 @@
               <select id="import-play-mode" class="input">
                 <option value="local" selected>Análise Livre (Local)</option>
                 <option value="bot">Jogar vs Bot IA</option>
+                <option value="director">Modo Diretor (Roteiro Passo a Passo 3D)</option>
               </select>
             </div>
             <div class="form-row">

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { cloneWizardPiece, hasWizardPieceTemplate } from './wizardAssets.js';
 
 /**
  * Procedural 3D Chess Piece Builder & PBR Material Studio
@@ -18,6 +19,7 @@ export const PIECE_LABELS = {
 };
 
 export const GEOMETRY_STYLES = {
+  wizard_stone: { id: 'wizard_stone', label: 'Pedra Esculpida (Wizard 3D)', description: 'Estátuas góticas animadas com armaduras, lâminas e animação Idle/Attack/Shatter.' },
   staunton: { id: 'staunton', label: 'Clássico Staunton', description: 'Perfis torneados tradicionais de torneio.' },
   marvel_heroes: { id: 'marvel_heroes', label: 'Marvel (Coleção Vingadores)', description: 'Homem de Ferro, Feiticeira Escarlate, Thor, Dr. Estranho, Aranha e Capitão América.' },
   dc_heroes: { id: 'dc_heroes', label: 'DC (Liga da Justiça)', description: 'Batman, Mulher-Maravilha, Superman, Lanterna Verde, Flash e Aquaman.' },
@@ -61,6 +63,7 @@ export const DC_ROLE_MAP = {
 };
 
 export function resolveEffectiveStyle(style, type, colorSide) {
+  if (style === 'wizard_stone') return 'wizard_stone';
   if (style === 'marvel_heroes') return MARVEL_ROLE_MAP[type] || 'hero_cap';
   if (style === 'dc_heroes') return DC_ROLE_MAP[type] || 'hero_aquaman';
   if (style === 'marvel_vs_dc') {
@@ -73,6 +76,7 @@ export function resolveEffectiveStyle(style, type, colorSide) {
 
 export function getHeroStyleBadgeText(style, type, colorSide) {
   const effective = resolveEffectiveStyle(style, type, colorSide);
+  if (effective === 'wizard_stone') return 'Pedra Esculpida • Wizard 3D';
   const info = GEOMETRY_STYLES[effective];
   if (style === 'marvel_vs_dc') {
     const wName = GEOMETRY_STYLES[MARVEL_ROLE_MAP[type]]?.label?.replace(/^Marvel • /, '') || 'Marvel';
@@ -83,6 +87,18 @@ export function getHeroStyleBadgeText(style, type, colorSide) {
 }
 
 export const MATERIAL_PRESETS = {
+  wizard_stone: {
+    id: 'wizard_stone',
+    label: 'Pedra Gótica & Ouro (Wizard)',
+    whiteColor: '#e6dfd0',
+    blackColor: '#222630',
+    accentColor: '#d4af37',
+    metalness: 0.12,
+    roughness: 0.32,
+    emissiveIntensity: 0.0,
+    transmission: 0.0,
+    clearcoat: 0.15,
+  },
   marble_imperial: {
     id: 'marble_imperial',
     label: 'Mármore Imperial',
@@ -208,7 +224,8 @@ export function createDefaultCustomization() {
 
 export function createHeroSetCustomization(setId = 'staunton') {
   let presetId = 'marble_imperial';
-  if (setId === 'marvel_heroes' || setId === 'marvel_vs_dc') presetId = 'marvel_avengers';
+  if (setId === 'wizard_stone') presetId = 'wizard_stone';
+  else if (setId === 'marvel_heroes' || setId === 'marvel_vs_dc') presetId = 'marvel_avengers';
   else if (setId === 'dc_heroes') presetId = 'dc_justice';
   else if (setId === 'futuristic') presetId = 'cyber_neon';
   else if (setId === 'medieval') presetId = 'noble_wood';
@@ -840,8 +857,33 @@ function buildHeroPiece(heroId, type, colorSide, mainMat, accentMat) {
  */
 export function buildChessPiece3D(type, colorSide, pieceConfig) {
   const cfg = pieceConfig || createDefaultPieceConfig();
-  const { mainMat, accentMat } = buildMaterials(colorSide, cfg);
   const effectiveStyle = resolveEffectiveStyle(cfg.style, type, colorSide);
+  const hScale = Number(cfg.heightScale || 1.0);
+
+  if (effectiveStyle === 'wizard_stone') {
+    if (hasWizardPieceTemplate(type)) {
+      const rigged = cloneWizardPiece(type, colorSide, cfg);
+      if (rigged) {
+        rigged.scale.set(1, hScale, 1);
+        return rigged;
+      }
+    }
+    const { mainMat, accentMat } = buildMaterials(colorSide, {
+      ...createDefaultPieceConfig('medieval', 'wizard_stone'),
+      ...cfg,
+    });
+    const fallbackGroup = buildMedievalPiece(type, colorSide, mainMat, accentMat);
+    fallbackGroup.scale.set(1, hScale, 1);
+    fallbackGroup.userData = {
+      type,
+      color: colorSide,
+      effectiveStyle: 'wizard_stone',
+      isWizardFallback: true,
+    };
+    return fallbackGroup;
+  }
+
+  const { mainMat, accentMat } = buildMaterials(colorSide, cfg);
 
   let group;
   if (effectiveStyle.startsWith('hero_')) {
@@ -864,7 +906,6 @@ export function buildChessPiece3D(type, colorSide, pieceConfig) {
     }
   }
 
-  const hScale = Number(cfg.heightScale || 1.0);
   group.scale.set(1, hScale, 1);
   group.userData = { type, color: colorSide, effectiveStyle };
   return group;
@@ -925,24 +966,38 @@ export class PiecePreviewStudio {
     this.pivot = new THREE.Group();
     this.scene.add(this.pivot);
 
+    this.currentPiece = null;
+    this._clock = new THREE.Clock();
     this._running = false;
     this._raf = null;
   }
 
   updatePiece(type, colorSide, pieceConfig) {
+    if (this.currentPiece?.userData?.mixer) {
+      this.currentPiece.userData.mixer.stopAllAction();
+    }
     while (this.pivot.children.length > 0) {
       const child = this.pivot.children[0];
       this.pivot.remove(child);
     }
     const mesh = buildChessPiece3D(type, colorSide, pieceConfig);
+    if (mesh.userData?.isRiggedWizard && typeof mesh.userData.playClip === 'function') {
+      mesh.userData.playClip('Idle', true, 0);
+    }
+    this.currentPiece = mesh;
     this.pivot.add(mesh);
   }
 
   start() {
     if (this._running) return;
     this._running = true;
+    this._clock.getDelta();
     const animate = () => {
       if (!this._running) return;
+      const dt = Math.min(this._clock.getDelta(), 0.05);
+      if (this.currentPiece?.userData?.mixer) {
+        this.currentPiece.userData.mixer.update(dt);
+      }
       this.pivot.rotation.y += 0.012;
       this.renderer.render(this.scene, this.camera);
       this._raf = requestAnimationFrame(animate);

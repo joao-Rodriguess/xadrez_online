@@ -12,6 +12,7 @@ import {
 } from './pieceBuilder3D.js';
 
 const QUICK_PIECE_SETS = [
+  { id: 'wizard_stone', label: 'Peças: Pedra Esculpida (Wizard)' },
   { id: 'staunton', label: 'Peças: Clássico Staunton' },
   { id: 'marvel_heroes', label: 'Peças: Marvel (Vingadores)' },
   { id: 'dc_heroes', label: 'Peças: DC (Liga da Justiça)' },
@@ -61,6 +62,10 @@ const MOVE_LIGHT_GUIDES_STORAGE_KEY = 'chess3d_move_light_guides_v1';
 const ACADEMY_PROGRESS_KEY = 'chess3d_academy_done_v1';
 const PLAYER_NAME_STORAGE_KEY = 'chess3d_player_name_v1';
 const COACH_MODE_STORAGE_KEY = 'chess3d_coach_mode_v1';
+const WIZARD_DEFAULT_MIGRATION_KEY = 'chess3d_wizard_default_v1';
+const CINEMATIC_CAPTURES_STORAGE_KEY = 'chess3d_cinematic_captures_v1';
+const CAM_SPEED_STORAGE_KEY = 'chess3d_cam_speed_v1';
+const CAM_ROT_SPEED_STORAGE_KEY = 'chess3d_cam_rot_speed_v1';
 const PIECE_UNICODE = {
   w: { p: '♙', n: '♘', b: '♗', r: '♖', q: '♕', k: '♔' },
   b: { p: '♟', n: '♞', b: '♝', r: '♜', q: '♛', k: '♚' },
@@ -117,10 +122,23 @@ class ChessRoyaleApp {
     this.historyPreviewPly = null;
     this._lastOpponentStatusKey = null;
     this._serverClockOffsetMs = 0;
+    this._matchEpoch = 0;
+    this._runWizardDefaultMigration();
     this.lightingMode = this._loadSavedLightingMode();
     this.musicTrack = this._loadSavedMusicTrack();
     this.musicVolume = this._loadSavedMusicVolume();
     this.moveLightGuides = this._loadSavedLightGuides();
+    this.cinematicCaptures = this._loadSavedCinematicCaptures();
+    this.camSpeedPct = this._loadSavedPercent(CAM_SPEED_STORAGE_KEY, 35);
+    this.camRotSpeedPct = this._loadSavedPercent(CAM_ROT_SPEED_STORAGE_KEY, 35);
+    this.directorState = {
+      active: false,
+      moves: [],
+      cursor: 0,
+      autoPlay: false,
+      timer: null,
+      premoveTimer: null,
+    };
     this.lastGameConfig = {
       mode: 'bot',
       variant: 'standard',
@@ -141,9 +159,13 @@ class ChessRoyaleApp {
     this._applyMusicVolume(this.musicVolume, false);
     this._applyMusicTrack(this.musicTrack, false);
     this._applyMoveLightGuides(this.moveLightGuides, false);
+    this.scene3d?.setCinematicCaptures(this.cinematicCaptures);
+    this.scene3d?.setCameraKeySpeedPercent(this.camSpeedPct);
+    this.scene3d?.setCameraRotSpeedPercent(this.camRotSpeedPct);
     this._startClockLoop();
     this._renderAll();
     this._showMainMenu();
+    this._loadWizardAssetsWithOverlay();
     this.multiplayer.checkCloudStatus().then(() => {
       this._updateConnectionBadge();
       this.multiplayer.startSocialSync(
@@ -210,6 +232,39 @@ class ChessRoyaleApp {
     return true;
   }
 
+  _runWizardDefaultMigration() {
+    try {
+      if (localStorage.getItem(WIZARD_DEFAULT_MIGRATION_KEY) === '1') return;
+      localStorage.setItem(BOARD_THEME_STORAGE_KEY, 'gothic_cathedral');
+      localStorage.setItem(
+        CUSTOMIZATION_STORAGE_KEY,
+        JSON.stringify(createHeroSetCustomization('wizard_stone'))
+      );
+      localStorage.setItem(WIZARD_DEFAULT_MIGRATION_KEY, '1');
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  _loadSavedCinematicCaptures() {
+    try {
+      const saved = localStorage.getItem(CINEMATIC_CAPTURES_STORAGE_KEY);
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  }
+
+  _loadSavedPercent(key, fallback = 35) {
+    try {
+      const val = Number(localStorage.getItem(key));
+      if (Number.isFinite(val) && val >= 1 && val <= 200) return val;
+    } catch {
+      // ignore storage errors
+    }
+    return fallback;
+  }
+
   _loadSavedBoardTheme() {
     try {
       const saved = localStorage.getItem(BOARD_THEME_STORAGE_KEY);
@@ -217,7 +272,7 @@ class ChessRoyaleApp {
     } catch {
       // ignore storage errors
     }
-    return 'dark_obsidian';
+    return 'gothic_cathedral';
   }
 
   _loadSavedLightingMode() {
@@ -240,7 +295,27 @@ class ChessRoyaleApp {
     } catch {
       // ignore corrupted storage
     }
-    return createDefaultCustomization();
+    return createHeroSetCustomization('wizard_stone');
+  }
+
+  async _loadWizardAssetsWithOverlay() {
+    const overlay = document.getElementById('loading-overlay');
+    const bar = document.getElementById('loader-bar');
+    const txt = document.getElementById('loader-text');
+    if (overlay) overlay.classList.remove('hidden');
+    try {
+      await this.scene3d.loadWizardAssets((pct, label) => {
+        if (bar) bar.style.width = `${pct}%`;
+        if (txt && label) txt.textContent = label;
+      });
+      this.scene3d.rebuildAllPieces(this.chess.board(), this.customization);
+      this._refreshStudioPreview();
+    } catch (err) {
+      console.warn('Erro ao carregar assets Wizard 3D:', err);
+      this._toast('Catedral 3D indisponível no momento; usando peças procedurais.');
+    } finally {
+      if (overlay) overlay.classList.add('hidden');
+    }
   }
 
   _saveCustomization() {
@@ -507,23 +582,76 @@ class ChessRoyaleApp {
     });
     this._syncPieceSetSelectors();
 
-    // Camera presets
-    document.querySelectorAll('.cam-btn[data-cam]').forEach((btn) => {
+    // Camera presets (with flip on repeated click)
+    const camButtons = document.querySelectorAll('.cam-btn[data-cam]');
+    camButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
-        this.scene3d.setCameraView(btn.dataset.cam);
+        camButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        this.scene3d.setCameraView(btn.dataset.cam, { allowFlip: true });
       });
     });
 
-    // Sound toggle & Settings sync
+    // Sound toggle & Settings sync (Topbar + Main Menu + Settings Modal)
     const soundBtn = document.getElementById('btn-sound-toggle');
+    const menuSoundBtn = document.getElementById('btn-menu-sound');
     const soundChk = document.getElementById('chk-settings-sound');
     const applySoundState = (enabled) => {
       audioFX.setEnabled(enabled);
-      soundBtn.textContent = enabled ? 'Som' : 'Mudo';
+      if (soundBtn) soundBtn.textContent = enabled ? 'Som' : 'Mudo';
+      if (menuSoundBtn) menuSoundBtn.textContent = enabled ? 'Som' : 'Mudo';
       if (soundChk) soundChk.checked = enabled;
     };
-    soundBtn.addEventListener('click', () => applySoundState(!audioFX.isEnabled()));
+    soundBtn?.addEventListener('click', () => applySoundState(!audioFX.isEnabled()));
+    menuSoundBtn?.addEventListener('click', () => applySoundState(!audioFX.isEnabled()));
     if (soundChk) soundChk.addEventListener('change', (e) => applySoundState(e.target.checked));
+
+    // Cinematic UI Hide / Restore
+    document.getElementById('btn-hide-ui')?.addEventListener('click', () => this._toggleCinematicUI(true));
+    document.getElementById('btn-restore-ui')?.addEventListener('click', () => this._toggleCinematicUI(false));
+
+    // Settings: Cinematic Captures & Camera Fly Speed Sliders
+    const cinChk = document.getElementById('chk-settings-cinematic-captures');
+    if (cinChk) {
+      cinChk.checked = this.cinematicCaptures;
+      cinChk.addEventListener('change', (e) => {
+        this.cinematicCaptures = Boolean(e.target.checked);
+        this.scene3d.setCinematicCaptures(this.cinematicCaptures);
+        try {
+          localStorage.setItem(CINEMATIC_CAPTURES_STORAGE_KEY, String(this.cinematicCaptures));
+        } catch {
+          // ignore
+        }
+      });
+    }
+
+    const bindCamSpeedSlider = (sliderId, valId, storageKey, setter) => {
+      const inp = document.getElementById(sliderId);
+      const valEl = document.getElementById(valId);
+      if (!inp) return;
+      const initial = setter(this[storageKey === CAM_SPEED_STORAGE_KEY ? 'camSpeedPct' : 'camRotSpeedPct']);
+      inp.value = String(initial);
+      if (valEl) valEl.textContent = `${Math.round(initial)}%`;
+      const onChange = (e) => {
+        const applied = setter(Number(e.target.value));
+        if (valEl) valEl.textContent = `${Math.round(applied)}%`;
+        try {
+          localStorage.setItem(storageKey, String(applied));
+        } catch {
+          // ignore
+        }
+      };
+      inp.addEventListener('input', onChange);
+      inp.addEventListener('change', onChange);
+    };
+    bindCamSpeedSlider('settings-cam-speed', 'val-cam-speed', CAM_SPEED_STORAGE_KEY, (v) => {
+      this.camSpeedPct = this.scene3d.setCameraKeySpeedPercent(v);
+      return this.camSpeedPct;
+    });
+    bindCamSpeedSlider('settings-rot-speed', 'val-rot-speed', CAM_ROT_SPEED_STORAGE_KEY, (v) => {
+      this.camRotSpeedPct = this.scene3d.setCameraRotSpeedPercent(v);
+      return this.camRotSpeedPct;
+    });
 
     // Auto-flip camera sync
     const flipHud = document.getElementById('chk-auto-flip');
@@ -542,15 +670,15 @@ class ChessRoyaleApp {
     });
 
     // Topbar & Main Menu buttons
-    document.getElementById('btn-open-menu').addEventListener('click', () => this._showMainMenu());
-    document.getElementById('btn-resume-game').addEventListener('click', () => this._hideMainMenu());
-    document.getElementById('btn-new-game').addEventListener('click', () => this._openNewGameModal());
-    document.getElementById('btn-open-academy').addEventListener('click', () => this._openAcademyModal());
-    document.getElementById('btn-open-friends').addEventListener('click', () => this._openFriendsModal());
+    document.getElementById('btn-open-menu')?.addEventListener('click', () => this._showMainMenu());
+    document.getElementById('btn-resume-game')?.addEventListener('click', () => this._hideMainMenu());
+    document.getElementById('btn-new-game')?.addEventListener('click', () => this._openNewGameModal());
+    document.getElementById('btn-open-academy')?.addEventListener('click', () => this._openAcademyModal());
+    document.getElementById('btn-open-friends')?.addEventListener('click', () => this._openFriendsModal());
     document.getElementById('btn-open-profile')?.addEventListener('click', () => this._openProfileModal());
-    document.getElementById('btn-piece-studio').addEventListener('click', () => this._openPieceStudio());
-    document.getElementById('btn-online-lobby').addEventListener('click', () => this._openOnlineLobby());
-    document.getElementById('btn-firebase-config').addEventListener('click', () => this._openFirebaseModal());
+    document.getElementById('btn-piece-studio')?.addEventListener('click', () => this._openPieceStudio());
+    document.getElementById('btn-online-lobby')?.addEventListener('click', () => this._openOnlineLobby());
+    document.getElementById('btn-firebase-config')?.addEventListener('click', () => this._openFirebaseModal());
 
     // Main Menu Action Cards
     document.querySelectorAll('[data-menu-action]').forEach((card) => {
@@ -631,6 +759,16 @@ class ChessRoyaleApp {
     });
 
     // Game Over Overlay actions
+    document.getElementById('btn-gameover-replay-fall')?.addEventListener('click', () => {
+      this._hideGameOver();
+      this.scene3d.replayCheckmateFall({
+        onKingImpact: () => audioFX.playKingFall(),
+        onBannerReady: () => {
+          document.getElementById('gameover-card')?.classList.remove('hidden');
+        },
+      });
+    });
+    document.getElementById('btn-gameover-dismiss')?.addEventListener('click', () => this._hideGameOver());
     document.getElementById('btn-gameover-rematch').addEventListener('click', () => {
       if (this.gameMode === 'online') {
         this.multiplayer.requestRematch();
@@ -652,6 +790,14 @@ class ChessRoyaleApp {
       this._hideGameOver();
       this._showMainMenu();
     });
+
+    // Quick AI Move, Side Toggle & Director Mode controls
+    document.getElementById('btn-ai-move')?.addEventListener('click', () => this._triggerAIMoveNow());
+    document.getElementById('btn-side-toggle')?.addEventListener('click', () => this._toggleHumanSide());
+    document.getElementById('btn-director-prev')?.addEventListener('click', () => this._stepDirectorBackward());
+    document.getElementById('btn-director-next')?.addEventListener('click', () => this._stepDirectorForward());
+    document.getElementById('btn-director-play')?.addEventListener('click', () => this._toggleDirectorAutoPlay());
+    document.getElementById('btn-director-exit')?.addEventListener('click', () => this._exitDirectorMode());
 
     // History step controls (First / Prev / Next / Last)
     document.getElementById('btn-hist-first')?.addEventListener('click', () => this._stepHistoryPreview('first'));
@@ -689,6 +835,11 @@ class ChessRoyaleApp {
 
     // Import FEN / PGN Modal controls
     const IMPORT_PRESETS = {
+      scandinavian:
+        '1. e4 d5 2. exd5 Qxd5 3. Nc3 Qd8 4. d4 c6 5. Bc4 h6 6. Nf3 Bg4 7. Bxf7+ Kxf7 8. Ne5+ Ke8 9. Qxg4 Nf6 10. Qg6#',
+      italian:
+        '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. cxd4 Bb4+ 7. Bd2 Bxd2+ 8. Nbxd2 d5 9. exd5 Nxd5 10. Qb3 Nce7',
+      scholar: '1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7#',
       sicilian: 'rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6',
       lucena: '3K4/3P1k2/8/8/8/8/4R3/2r5 w - - 0 1',
       immortal:
@@ -793,6 +944,7 @@ class ChessRoyaleApp {
     this._initMobileExperience();
     this._initKeyboardShortcuts();
     this._updateConnectionBadge();
+    this._updateSideToggleButton();
   }
 
   _initPieceStudioEvents() {
@@ -889,6 +1041,7 @@ class ChessRoyaleApp {
         this._refreshStudioPreview();
       });
     };
+    bindStudioQuickPreset('btn-preset-wizard', 'wizard_stone');
     bindStudioQuickPreset('btn-preset-marvel', 'marvel_heroes');
     bindStudioQuickPreset('btn-preset-dc', 'dc_heroes');
     bindStudioQuickPreset('btn-preset-marvel-dc', 'marvel_vs_dc');
@@ -1136,6 +1289,16 @@ class ChessRoyaleApp {
       if (codeInp) codeInp.value = room;
       if (keyInp && key) keyInp.value = key;
       await this._joinOnlineRoomByCode(room, key);
+      return;
+    }
+    const sideParam = (params.get('side') || '').toLowerCase();
+    if (sideParam === 'b' || sideParam === 'black') {
+      this.humanColor = 'b';
+      this.lastGameConfig.humanColor = 'b';
+      const colorSel = document.getElementById('human-color-select');
+      if (colorSel) colorSel.value = 'b';
+      this._updateSideToggleButton();
+      this.scene3d.setCameraView('b');
     }
   }
 
@@ -1156,6 +1319,8 @@ class ChessRoyaleApp {
   }
 
   _enterOnlineRoom(roomId, myColor, initialRoom) {
+    this._matchEpoch++;
+    this._exitDirectorMode(false);
     this.gameMode = 'online';
     this.variant = 'standard';
     this.checksCount = { w: 0, b: 0 };
@@ -1170,6 +1335,7 @@ class ChessRoyaleApp {
     this._matchRecorded = false;
     this._confirmResetArmed = false;
     this.humanColor = myColor === 'b' ? 'b' : 'w';
+    this._updateSideToggleButton();
     this.selectedSquare = null;
     this.legalMoves = [];
     this.hintMove = null;
@@ -1257,6 +1423,7 @@ class ChessRoyaleApp {
       let onlineMoveAnim = null;
       const lm = room.lastMove;
       const pieceAtFrom = lm?.from ? this.scene3d.pieceMeshes.get(lm.from) : null;
+      const pieceAtToBefore = lm?.to ? this.scene3d.pieceMeshes.get(lm.to) : null;
       const pieceAfter = lm?.to ? this.chess.get(lm.to) : null;
       const prevMoveCount = this._onlineMovesList?.length || 0;
       const nextMoveCount = Array.isArray(room.moves)
@@ -1273,21 +1440,59 @@ class ChessRoyaleApp {
       const isPromotion =
         pieceAtFrom && pieceAfter && pieceAtFrom.userData.type !== pieceAfter.type;
 
-      if (
-        isSingleStepAdvance &&
-        pieceAtFrom &&
-        pieceAfter &&
-        pieceAtFrom.userData.color === pieceAfter.color &&
-        !wasPawnDiagEmpty &&
-        !isKingCastle &&
-        !isPromotion
-      ) {
-        onlineMoveAnim = { from: lm.from, to: lm.to };
+      const isMateNow = isGameCheckmate(this.chess);
+      const isCheckNow = isGameCheck(this.chess);
+      const isRemoteCapture = Boolean(pieceAtToBefore) || wasPawnDiagEmpty;
+
+      if (isSingleStepAdvance && pieceAtFrom && pieceAfter) {
+        onlineMoveAnim = {
+          from: lm.from,
+          to: lm.to,
+          pieceType: pieceAtFrom.userData.type,
+          isCapture: isRemoteCapture,
+          promotion: isPromotion ? pieceAfter.type : undefined,
+          onClash: () => audioFX.playSwordClash(),
+          onImpact: () => {
+            audioFX.playStoneShatter();
+            if (isCheckNow && !isMateNow) audioFX.playCheck();
+          },
+          onComplete: () => {
+            if (isMateNow) {
+              const defeatedKingSq = this._findKingSquare(this.chess.turn());
+              this.scene3d.triggerCheckmateFall(defeatedKingSq, lm.to, {
+                onKingImpact: () => audioFX.playKingFall(),
+              });
+            }
+          },
+        };
+        if (isKingCastle) {
+          const rank = lm.from[1];
+          const kingSide = lm.to[0] === 'g';
+          onlineMoveAnim.rookFrom = `${kingSide ? 'h' : 'a'}${rank}`;
+          onlineMoveAnim.rookTo = `${kingSide ? 'f' : 'd'}${rank}`;
+        }
+        if (wasPawnDiagEmpty) {
+          onlineMoveAnim.enPassantSquare = `${lm.to[0]}${lm.from[1]}`;
+        }
       }
 
       this.scene3d.syncBoard(this.chess.board(), this.customization, onlineMoveAnim);
-      if (isGameCheck(this.chess)) audioFX.playCheck();
-      else audioFX.playMove();
+      if (!onlineMoveAnim || !isRemoteCapture) {
+        if (isCheckNow) audioFX.playCheck();
+        else if (isKingCastle) audioFX.playCastle();
+        else if (isPromotion) audioFX.playPromote();
+        else audioFX.playMove();
+        if (isMateNow && !onlineMoveAnim) {
+          const defeatedKingSq = this._findKingSquare(this.chess.turn());
+          setTimeout(
+            () =>
+              this.scene3d.triggerCheckmateFall(defeatedKingSq, lm?.to || null, {
+                onKingImpact: () => audioFX.playKingFall(),
+              }),
+            320
+          );
+        }
+      }
     }
 
     // Update move history and rebuild full per-ply snapshots so player can inspect or restart from any point
@@ -1317,7 +1522,9 @@ class ChessRoyaleApp {
           ? 'Empate!'
           : `${room.result?.winner === 'w' ? 'Brancas' : 'Pretas'} Venceram!`;
       this._recordMatchOutcome(room.result?.winner || 'draw', room.result?.reason || 'Partida encerrada');
-      this._showGameOver(winText, room.result?.reason || 'Partida encerrada');
+      this._showGameOver(winText, room.result?.reason || 'Partida encerrada', {
+        isCheckmate: isGameCheckmate(this.chess),
+      });
     } else if (room.status === 'playing') {
       this.gameEnded = false;
       this._hideGameOver();
@@ -1363,6 +1570,8 @@ class ChessRoyaleApp {
   }
 
   _startLocalOrBotGame({ mode, variant = 'standard', botLevel, humanColor, timeControl }) {
+    this._matchEpoch++;
+    this._exitDirectorMode(false);
     this.multiplayer.leaveRoom();
     const url = new URL(window.location.href);
     url.searchParams.delete('room');
@@ -1400,6 +1609,7 @@ class ChessRoyaleApp {
       timeControl: this.timeControl,
     };
     this.hasActiveMatch = true;
+    this._updateSideToggleButton();
     this._hideGameOver();
     this._hideMainMenu();
 
@@ -1464,10 +1674,29 @@ class ChessRoyaleApp {
     }
   }
 
+  _resolveCastleMoveByRookSquare(square) {
+    if (!this.selectedSquare || !this.legalMoves?.length) return null;
+    const selectedPiece = this.chess.get(this.selectedSquare);
+    if (!selectedPiece || selectedPiece.type !== 'k') return null;
+    const rank = selectedPiece.color === 'w' ? '1' : '8';
+    if (square === `h${rank}`) {
+      return this.legalMoves.find((m) => m.flags.includes('k')) || null;
+    }
+    if (square === `a${rank}`) {
+      return this.legalMoves.find((m) => m.flags.includes('q')) || null;
+    }
+    return null;
+  }
+
   handlePieceDrop(fromSquare, toSquare) {
     if (!this._isTurnInteractive()) return;
     if (this.selectedSquare !== fromSquare) {
       this.selectPieceAtSquare(fromSquare);
+    }
+    const castleMove = this._resolveCastleMoveByRookSquare(toSquare);
+    if (castleMove) {
+      this._commitMove({ from: castleMove.from, to: castleMove.to });
+      return;
     }
     const matchingMoves = this.legalMoves.filter((m) => m.to === toSquare);
     if (matchingMoves.length > 0) {
@@ -1490,6 +1719,13 @@ class ChessRoyaleApp {
       if (this._canPremoveNow()) {
         this._handlePremoveClick(square);
       }
+      return;
+    }
+
+    // Permitir roque clicando na própria Torre quando o Rei estiver selecionado
+    const castleMove = this._resolveCastleMoveByRookSquare(square);
+    if (castleMove) {
+      this._commitMove({ from: castleMove.from, to: castleMove.to });
       return;
     }
 
@@ -1517,12 +1753,24 @@ class ChessRoyaleApp {
     }
   }
 
-  async _commitMove(moveObj) {
+  async _commitMove(moveObj, options = {}) {
     const fenBeforeMove = this.chess.fen();
     const prevEvalPawns = this.evalHistory[this.evalHistory.length - 1] ?? 0;
     const moverColor = this.chess.turn();
     const result = this.chess.move(moveObj);
     if (!result) return;
+
+    const epochAtMove = this._matchEpoch;
+    if (this.directorState.active && !options.fromDirector) {
+      const expected = this.directorState.moves[this.directorState.cursor];
+      if (expected && expected.from === result.from && expected.to === result.to) {
+        this.directorState.cursor++;
+        this._updateDirectorUI();
+      } else {
+        this._exitDirectorMode(true);
+        this._toast('Lance fora do roteiro — Modo Diretor encerrado para jogo livre.');
+      }
+    }
 
     this.lastCoachMistake = null;
     document.getElementById('coach-alert-banner').classList.add('hidden');
@@ -1604,11 +1852,36 @@ class ChessRoyaleApp {
       }
     }
 
-    // Determine special 3D animation hints (castling rook / en passant)
+    // Check variant win conditions (King of the Hill & Three-Check)
+    const inCheckNow = isGameCheck(this.chess);
+    if (inCheckNow && this.variant === 'three_check') {
+      this.checksCount[moverColor]++;
+    }
+    const isKothWin =
+      this.variant === 'koth' &&
+      result.piece === 'k' &&
+      ['d4', 'e4', 'd5', 'e5'].includes(result.to);
+    const isThreeCheckWin = this.variant === 'three_check' && this.checksCount[moverColor] >= 3;
+    const isMateNow = isGameCheckmate(this.chess);
+    const isMatchFinished = isGameOver(this.chess) || isKothWin || isThreeCheckWin;
+
+    // Determine special 3D animation hints (castling rook / en passant / capture duel)
     const animInfo = {
       from: result.from,
       to: result.to,
       promotion: result.promotion,
+      pieceType: result.piece,
+      isCapture: Boolean(result.captured),
+      instant: Boolean(options.instant),
+      onClash: () => {
+        if (this._matchEpoch !== epochAtMove) return;
+        audioFX.playSwordClash();
+      },
+      onImpact: () => {
+        if (this._matchEpoch !== epochAtMove) return;
+        audioFX.playStoneShatter();
+        if (inCheckNow && !isMateNow) audioFX.playCheck();
+      },
     };
     if (result.flags.includes('k')) {
       animInfo.rookFrom = moverColor === 'w' ? 'h1' : 'h8';
@@ -1622,18 +1895,33 @@ class ChessRoyaleApp {
       animInfo.enPassantSquare = `${result.to[0]}${epRank}`;
     }
 
-    this.scene3d.syncBoard(this.chess.board(), this.customization, animInfo);
+    const postAnimTasks = () => {
+      if (this._matchEpoch !== epochAtMove) return;
 
-    // Check variant win conditions (King of the Hill & Three-Check)
-    const inCheckNow = isGameCheck(this.chess);
-    if (inCheckNow && this.variant === 'three_check') {
-      this.checksCount[moverColor]++;
-    }
-    const isKothWin =
-      this.variant === 'koth' &&
-      result.piece === 'k' &&
-      ['d4', 'e4', 'd5', 'e5'].includes(result.to);
-    const isThreeCheckWin = this.variant === 'three_check' && this.checksCount[moverColor] >= 3;
+      if (isMatchFinished && isMateNow && this.gameMode !== 'puzzle' && this.gameMode !== 'academy') {
+        const defeatedKingSq = this._findKingSquare(this.chess.turn());
+        const winner = moverColor === 'w' ? 'Brancas' : 'Pretas';
+        this.scene3d.triggerCheckmateFall(defeatedKingSq, result.to, {
+          onKingImpact: () => {
+            if (this._matchEpoch === epochAtMove) audioFX.playKingFall();
+          },
+          onBannerReady: () => {
+            if (this._matchEpoch === epochAtMove && this.gameMode !== 'online') {
+              this._showGameOver(`Vitória das ${winner}!`, 'Xeque-mate', { isCheckmate: true });
+            }
+          },
+        });
+      }
+
+      if (!isMatchFinished && this.gameMode !== 'online' && this.gameMode !== 'puzzle' && this.gameMode !== 'academy') {
+        this._maybeTriggerBotTurn();
+      }
+      options.onAfterMove?.();
+    };
+
+    animInfo.onComplete = postAnimTasks;
+
+    this.scene3d.syncBoard(this.chess.board(), this.customization, animInfo);
 
     // Academy Mode interactive lesson validation
     if (this.gameMode === 'academy' && this.currentLesson) {
@@ -1644,7 +1932,7 @@ class ChessRoyaleApp {
     // Puzzle mode evaluation
     if (this.gameMode === 'puzzle' && this.currentPuzzle) {
       const expected = this.currentPuzzle.solution[0];
-      const solved = result.san === expected || isGameCheckmate(this.chess);
+      const solved = result.san === expected || isMateNow;
       if (solved) {
         this.gameEnded = true;
         audioFX.playPromote();
@@ -1679,47 +1967,39 @@ class ChessRoyaleApp {
     }
 
     // Sound FX, Fallen King Animation & Game Over Card
-    if (isGameOver(this.chess) || isKothWin || isThreeCheckWin) {
+    if (isMatchFinished) {
       this.gameEnded = true;
       this.premove = null;
       this.premoveSelectedSquare = null;
-      const isMate = isGameCheckmate(this.chess);
-      audioFX.playGameOver(isMate || isKothWin || isThreeCheckWin);
-      if (isMate) {
-        const defeatedKingSq = this._findKingSquare(this.chess.turn());
-        setTimeout(() => this.scene3d.triggerCheckmateFall(defeatedKingSq), 380);
-      }
+      audioFX.playGameOver(isMateNow || isKothWin || isThreeCheckWin);
       if (this.gameMode !== 'online') {
         const winner = moverColor === 'w' ? 'Brancas' : 'Pretas';
-        const winnerSide = isKothWin || isThreeCheckWin || isMate ? moverColor : 'draw';
+        const winnerSide = isKothWin || isThreeCheckWin || isMateNow ? moverColor : 'draw';
         const reasonLabel = isKothWin
           ? 'Rei da Colina (Centro dominado!)'
           : isThreeCheckWin
           ? '3-Xeques aplicados!'
-          : isMate
+          : isMateNow
           ? 'Xeque-mate'
           : 'Partida empatada pelas regras';
         this._recordMatchOutcome(winnerSide, reasonLabel);
-        if (winnerSide === 'draw') {
-          this._showGameOver('Empate!', reasonLabel);
-        } else {
-          this._showGameOver(`Vitória das ${winner}!`, reasonLabel);
+        if (!isMateNow) {
+          if (winnerSide === 'draw') {
+            this._showGameOver('Empate!', reasonLabel, { isCheckmate: false });
+          } else {
+            this._showGameOver(`Vitória das ${winner}!`, reasonLabel, { isCheckmate: false });
+          }
         }
       }
-    } else if (inCheckNow) {
-      audioFX.playCheck();
-    } else if (result.promotion) {
-      audioFX.playPromote();
-    } else if (result.flags.includes('k') || result.flags.includes('q')) {
-      audioFX.playCastle();
-    } else if (result.captured) {
-      audioFX.playCapture();
-    } else {
-      audioFX.playMove();
+    } else if (!result.captured) {
+      if (inCheckNow) audioFX.playCheck();
+      else if (result.promotion) audioFX.playPromote();
+      else if (result.flags.includes('k') || result.flags.includes('q')) audioFX.playCastle();
+      else audioFX.playMove();
     }
 
     // Auto-flip camera in local 2-player mode
-    if (this.gameMode === 'local' && document.getElementById('chk-auto-flip').checked && !this.gameEnded) {
+    if (this.gameMode === 'local' && document.getElementById('chk-auto-flip')?.checked && !this.gameEnded) {
       this.scene3d.setCameraView(this.chess.turn());
     }
 
@@ -1729,7 +2009,7 @@ class ChessRoyaleApp {
     if (this.gameMode === 'online') {
       const nextHistory = [...(this._onlineMovesList || []), result.san];
       let gameResult = null;
-      if (isGameCheckmate(this.chess)) {
+      if (isMateNow) {
         gameResult = { winner: moverColor, reason: 'Xeque-mate' };
       } else if (isKothWin) {
         gameResult = { winner: moverColor, reason: 'Rei da Colina' };
@@ -1747,8 +2027,6 @@ class ChessRoyaleApp {
         blackTimeLeftMs: this.clocks.b,
         result: gameResult,
       });
-    } else {
-      this._maybeTriggerBotTurn();
     }
   }
 
@@ -1803,6 +2081,11 @@ class ChessRoyaleApp {
     if (this.gameMode === 'online' || this.gameMode === 'academy' || this.isBotThinking) return;
     if (this.chess.history().length === 0) return;
 
+    this._matchEpoch++;
+    this._clearDirectorTimers();
+    this.scene3d.completeCurrentMoveImmediately();
+    this.scene3d.clearCheckmateSequence();
+
     this.chess.undo();
     if (this.gameMode === 'bot' && this.chess.turn() !== this.humanColor && this.chess.history().length > 0) {
       this.chess.undo();
@@ -1823,6 +2106,7 @@ class ChessRoyaleApp {
     this.legalMoves = [];
     this.hintMove = null;
     this.lastMove = latestSnap?.lastMove || null;
+    this._hideGameOver();
     this.scene3d.rebuildAllPieces(this.chess.board(), this.customization);
     this._renderAll();
   }
@@ -2072,6 +2356,8 @@ class ChessRoyaleApp {
   }
 
   _startPuzzleMode(idx = 0) {
+    this._matchEpoch++;
+    this._exitDirectorMode(false);
     this.multiplayer.leaveRoom();
     const url = new URL(window.location.href);
     url.searchParams.delete('room');
@@ -2121,6 +2407,7 @@ class ChessRoyaleApp {
 
     this._hideGameOver();
     this._hideMainMenu();
+    this._updateSideToggleButton();
     this.scene3d.rebuildAllPieces(this.chess.board(), this.customization);
     this.scene3d.setCameraView(puz.playerColor);
     this._updateConnectionBadge();
@@ -2446,6 +2733,8 @@ class ChessRoyaleApp {
   _previewHistoryPly(ply) {
     const snap = this.moveSnapshots[ply];
     if (!snap) return;
+    this.scene3d.completeCurrentMoveImmediately();
+    this.scene3d.clearCheckmateSequence();
     this.historyPreviewPly = ply;
     const tmp = new Chess(snap.fen);
     this.scene3d.rebuildAllPieces(tmp.board(), this.customization);
@@ -2472,6 +2761,10 @@ class ChessRoyaleApp {
   async _restartFromHistoryPly(ply) {
     const snap = this.moveSnapshots[ply];
     if (!snap) return;
+    this._matchEpoch++;
+    this._exitDirectorMode(false);
+    this.scene3d.completeCurrentMoveImmediately();
+    this.scene3d.clearCheckmateSequence();
 
     const targetMoves = this.moveSnapshots.slice(1, ply + 1).map((s) => s.san);
     const startFen = this.moveSnapshots[0]?.fen;
@@ -2578,6 +2871,7 @@ class ChessRoyaleApp {
   // ---------- Main Menu & Game Over Controls ----------
   _showMainMenu() {
     this.isInMenu = true;
+    document.body.classList.add('in-main-menu');
     const screen = document.getElementById('main-menu-screen');
     screen.classList.remove('hidden');
 
@@ -2599,10 +2893,12 @@ class ChessRoyaleApp {
 
     this.scene3d.setMenuOrbit(true);
     this._updateConnectionBadge();
+    setTimeout(() => this.scene3d.resize(), 0);
   }
 
   _hideMainMenu() {
     this.isInMenu = false;
+    document.body.classList.remove('in-main-menu');
     this.lastClockTick = Date.now();
     document.getElementById('main-menu-screen').classList.add('hidden');
     this.scene3d.setMenuOrbit(false);
@@ -2611,6 +2907,7 @@ class ChessRoyaleApp {
         ? this.humanColor
         : 'w'
     );
+    setTimeout(() => this.scene3d.resize(), 0);
   }
 
   _selectNewGameMode(mode) {
@@ -2628,9 +2925,13 @@ class ChessRoyaleApp {
     this._openModal('modal-new-game');
   }
 
-  _showGameOver(title, reason) {
+  _showGameOver(title, reason, opts = {}) {
     document.getElementById('gameover-title').textContent = title;
     document.getElementById('gameover-reason').textContent = reason;
+    const replayBtn = document.getElementById('btn-gameover-replay-fall');
+    if (replayBtn) {
+      replayBtn.classList.toggle('hidden', !opts.isCheckmate);
+    }
 
     const accEl = document.getElementById('gameover-accuracy');
     if (accEl) {
@@ -2857,6 +3158,8 @@ class ChessRoyaleApp {
     const lesson = LEARNING_LESSONS.find((l) => l.id === lessonId) || LEARNING_LESSONS[0];
     if (!lesson) return;
 
+    this._matchEpoch++;
+    this._exitDirectorMode(false);
     this.multiplayer.leaveRoom();
     const url = new URL(window.location.href);
     url.searchParams.delete('room');
@@ -2879,6 +3182,7 @@ class ChessRoyaleApp {
     this._matchRecorded = false;
     this._confirmResetArmed = false;
     this.humanColor = lesson.playerColor || 'w';
+    this._updateSideToggleButton();
     this.timeControl = { initialSeconds: 0, incrementSeconds: 0 };
     this.hasActiveMatch = true;
     this.gameEnded = false;
@@ -3059,10 +3363,12 @@ class ChessRoyaleApp {
 
     const pendingCount = (data.incomingRequests?.length || 0) + (data.incomingChallenges?.length || 0);
     const badgeEl = document.getElementById('friends-notif-badge');
-    if (badgeEl) {
-      badgeEl.textContent = String(pendingCount);
-      badgeEl.classList.toggle('hidden', pendingCount === 0);
-    }
+    const menuBadgeEl = document.getElementById('menu-friends-notif-badge');
+    [badgeEl, menuBadgeEl].forEach((el) => {
+      if (!el) return;
+      el.textContent = String(pendingCount);
+      el.classList.toggle('hidden', pendingCount === 0);
+    });
 
     const challengeBanner = document.getElementById('challenge-banner');
     const incoming = data.incomingChallenges || [];
@@ -3214,10 +3520,12 @@ class ChessRoyaleApp {
   _initMobileExperience() {
     const lockBtn = document.getElementById('btn-lock-landscape-fullscreen');
     const fsBtn = document.getElementById('btn-fullscreen-toggle');
+    const menuFsBtn = document.getElementById('btn-menu-fullscreen');
     const hudToggleBtn = document.getElementById('btn-toggle-hud');
 
     lockBtn?.addEventListener('click', () => this._enterLandscapeFullscreen());
     fsBtn?.addEventListener('click', () => this._toggleFullscreen());
+    menuFsBtn?.addEventListener('click', () => this._toggleFullscreen());
 
     hudToggleBtn?.addEventListener('click', () => {
       this.isHudCollapsed = !this.isHudCollapsed;
@@ -3231,6 +3539,9 @@ class ChessRoyaleApp {
       const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
       if (fsBtn) {
         fsBtn.textContent = isFs ? '✕ Sair Tela Cheia' : '⛶ Tela Cheia';
+      }
+      if (menuFsBtn) {
+        menuFsBtn.textContent = isFs ? '✕' : '⛶';
       }
       this.scene3d.resize();
       setTimeout(() => this.scene3d.resize(), 180);
@@ -3402,10 +3713,14 @@ class ChessRoyaleApp {
   _initKeyboardShortcuts() {
     document.addEventListener('keydown', (e) => {
       const tag = document.activeElement?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.activeElement?.isContentEditable) return;
       if (this.isOrientationBlocked) return;
 
       if (e.key === 'Escape') {
+        if (document.body.classList.contains('cinematic-ui-hidden')) {
+          this._toggleCinematicUI(false);
+          return;
+        }
         const openModals = document.querySelectorAll('.modal:not(.hidden)');
         if (openModals.length > 0) {
           openModals.forEach((m) => this._closeModal(m.id));
@@ -3426,10 +3741,10 @@ class ChessRoyaleApp {
 
       if (this.isInMenu) return;
 
-      if (e.key === 'ArrowLeft') {
+      if (e.key === 'ArrowLeft' && !e.shiftKey) {
         e.preventDefault();
         this._stepHistoryPreview('prev');
-      } else if (e.key === 'ArrowRight') {
+      } else if (e.key === 'ArrowRight' && !e.shiftKey) {
         e.preventDefault();
         this._stepHistoryPreview('next');
       } else if (e.key === 'Home') {
@@ -3438,10 +3753,11 @@ class ChessRoyaleApp {
       } else if (e.key === 'End') {
         e.preventDefault();
         this._stepHistoryPreview('last');
-      } else if (e.key === 'f' || e.key === 'F') {
-        const curCam = this.scene3d._currentCameraPreset || 'w';
-        this.scene3d.setCameraView(curCam === 'w' ? 'b' : 'w');
-      } else if (e.key === 'h' || e.key === 'H') {
+      } else if (e.key === 'v' || e.key === 'V') {
+        this.scene3d.flipCameraSide();
+      } else if (e.key === 'h' || e.key === 'H' || e.key === 'u' || e.key === 'U') {
+        this._toggleCinematicUI();
+      } else if (e.key === 'g' || e.key === 'G') {
         this._requestHint();
       } else if (e.key === 'z' || e.key === 'Z') {
         this._undoMove();
@@ -3449,24 +3765,170 @@ class ChessRoyaleApp {
         const enabled = !audioFX.isEnabled();
         audioFX.setEnabled(enabled);
         const soundBtn = document.getElementById('btn-sound-toggle');
+        const menuSoundBtn = document.getElementById('btn-menu-sound');
         const soundChk = document.getElementById('chk-settings-sound');
         if (soundBtn) soundBtn.textContent = enabled ? 'Som' : 'Mudo';
+        if (menuSoundBtn) menuSoundBtn.textContent = enabled ? 'Som' : 'Mudo';
         if (soundChk) soundChk.checked = enabled;
       }
     });
   }
 
-  _getHumanAverageAccuracy() {
-    if (!this.humanMoveQualities || this.humanMoveQualities.length === 0) return null;
-    const scoreMap = { '!!': 100, '!': 98, '✓': 92, '?!': 65, '??': 22 };
-    const total = this.humanMoveQualities.reduce((sum, item) => sum + (scoreMap[item.symbol] ?? 85), 0);
-    return Math.round(total / this.humanMoveQualities.length);
+  _toggleCinematicUI(forceHidden = null) {
+    const currentlyHidden = document.body.classList.contains('cinematic-ui-hidden');
+    const nextHidden = typeof forceHidden === 'boolean' ? forceHidden : !currentlyHidden;
+    document.body.classList.toggle('cinematic-ui-hidden', nextHidden);
+    const btn = document.getElementById('btn-hide-ui');
+    if (btn) btn.textContent = nextHidden ? 'Mostrar UI [H]' : 'Ocultar UI [H]';
+    setTimeout(() => this.scene3d.resize(), 0);
+    return nextHidden;
+  }
+
+  _updateSideToggleButton() {
+    const btn = document.getElementById('btn-side-toggle');
+    if (btn) {
+      btn.classList.toggle('hidden', this.gameMode !== 'bot');
+      btn.textContent = this.humanColor === 'w' ? 'Jogar Pretas' : 'Jogar Brancas';
+    }
+    const aiBtn = document.getElementById('btn-ai-move');
+    if (aiBtn) {
+      aiBtn.classList.toggle('hidden', this.gameMode !== 'bot' && this.gameMode !== 'local');
+    }
+  }
+
+  _toggleHumanSide() {
+    if (this.gameMode !== 'bot' || this.isBotThinking) return;
+    this.humanColor = this.humanColor === 'w' ? 'b' : 'w';
+    this.lastGameConfig.humanColor = this.humanColor;
+    this._updateSideToggleButton();
+    this.scene3d.setCameraView(this.humanColor);
+    this._renderPlayerCards();
+    this._toast(this.humanColor === 'w' ? 'Agora jogando de Brancas.' : 'Agora jogando de Pretas.');
+    this._maybeTriggerBotTurn();
+  }
+
+  async _triggerAIMoveNow() {
+    if (this.gameEnded || this.isBotThinking || this.gameMode === 'online') return;
+    if (this.gameMode === 'academy' || this.gameMode === 'puzzle') return;
+    const fenSnapshot = this.chess.fen();
+    this.isBotThinking = true;
+    this._updateTurnBanner();
+    const historyContext = {
+      recentFens: this.moveSnapshots.map((s) => s.fen),
+      recentMoves: this.moveSnapshots.slice(1).map((s) => ({ from: s.from, to: s.to, san: s.san })),
+    };
+    const move = await getBestMove(fenSnapshot, this.botLevel || 3, 280, historyContext);
+    this.isBotThinking = false;
+    if (!this.gameEnded && this.chess.fen() === fenSnapshot && move) {
+      await this._commitMove({
+        from: move.from,
+        to: move.to,
+        promotion: move.promotion || 'q',
+      });
+    } else {
+      this._updateTurnBanner();
+    }
+  }
+
+  _clearDirectorTimers() {
+    if (this.directorState.timer) {
+      clearTimeout(this.directorState.timer);
+      this.directorState.timer = null;
+    }
+    if (this.directorState.premoveTimer) {
+      clearTimeout(this.directorState.premoveTimer);
+      this.directorState.premoveTimer = null;
+    }
+  }
+
+  _updateDirectorUI() {
+    const bar = document.getElementById('director-bar');
+    if (bar) bar.classList.toggle('hidden', !this.directorState.active);
+    const lbl = document.getElementById('director-step-label');
+    if (lbl) lbl.textContent = `${this.directorState.cursor}/${this.directorState.moves.length}`;
+    const playBtn = document.getElementById('btn-director-play');
+    if (playBtn) playBtn.textContent = this.directorState.autoPlay ? '⏸ Pausar' : '▶ Auto';
+  }
+
+  _exitDirectorMode(keepPosition = true) {
+    this._clearDirectorTimers();
+    this.directorState.active = false;
+    this.directorState.autoPlay = false;
+    if (!keepPosition) {
+      this.directorState.moves = [];
+      this.directorState.cursor = 0;
+    }
+    this._updateDirectorUI();
+  }
+
+  _toggleDirectorAutoPlay() {
+    if (!this.directorState.active) return;
+    this.directorState.autoPlay = !this.directorState.autoPlay;
+    this._updateDirectorUI();
+    if (this.directorState.autoPlay) {
+      this._stepDirectorForward();
+    } else {
+      this._clearDirectorTimers();
+    }
+  }
+
+  _stepDirectorForward() {
+    if (!this.directorState.active || this.isBotThinking || this.scene3d.isAnimatingMove) return;
+    if (this.directorState.cursor >= this.directorState.moves.length) {
+      this.directorState.autoPlay = false;
+      this._updateDirectorUI();
+      this._toast('Roteiro do Modo Diretor concluído!');
+      return;
+    }
+    this._clearDirectorTimers();
+    const mv = this.directorState.moves[this.directorState.cursor];
+    const showPremove = document.getElementById('chk-director-premove')?.checked !== false;
+
+    const executeStep = () => {
+      if (!this.directorState.active) return;
+      this.directorState.cursor++;
+      this._updateDirectorUI();
+      this._commitMove(
+        { from: mv.from, to: mv.to, promotion: mv.promotion || 'q' },
+        {
+          fromDirector: true,
+          onAfterMove: () => {
+            if (this.directorState.active && this.directorState.autoPlay) {
+              this.directorState.timer = setTimeout(() => this._stepDirectorForward(), 650);
+            }
+          },
+        }
+      );
+    };
+
+    if (showPremove) {
+      this.selectedSquare = mv.from;
+      this.legalMoves = this.chess.moves({ square: mv.from, verbose: true });
+      this._renderHighlights();
+      this.directorState.premoveTimer = setTimeout(executeStep, 620);
+    } else {
+      executeStep();
+    }
+  }
+
+  _stepDirectorBackward() {
+    if (!this.directorState.active) return;
+    this.directorState.autoPlay = false;
+    this._clearDirectorTimers();
+    if (this.directorState.cursor <= 0) return;
+    this._undoMove();
+    this.directorState.cursor = Math.max(0, this.directorState.cursor - 1);
+    this._updateDirectorUI();
   }
 
   _updateProfileButtonBadge() {
     const btn = document.getElementById('btn-open-profile');
     if (btn && this.playerStats) {
       btn.textContent = `Perfil • ${this.playerStats.elo}`;
+    }
+    const menuPill = document.getElementById('menu-profile-elo-pill');
+    if (menuPill && this.playerStats) {
+      menuPill.textContent = `${this.playerStats.elo} ELO`;
     }
   }
 
@@ -3708,6 +4170,13 @@ class ChessRoyaleApp {
     this._toast(`Replay vs ${matchObj.opponent} carregado! Use ⏮ ◀ ▶ ⏭ ou as setas ← →.`);
   }
 
+  _getHumanAverageAccuracy() {
+    if (!this.humanMoveQualities || this.humanMoveQualities.length === 0) return null;
+    const scoreMap = { '!!': 100, '!': 98, '✓': 92, '?!': 65, '??': 22 };
+    const total = this.humanMoveQualities.reduce((sum, item) => sum + (scoreMap[item.symbol] ?? 85), 0);
+    return Math.round(total / this.humanMoveQualities.length);
+  }
+
   _importFenOrPgn() {
     const raw = document.getElementById('import-fen-pgn-input')?.value?.trim();
     if (!raw) {
@@ -3717,6 +4186,7 @@ class ChessRoyaleApp {
 
     let startFen = new Chess().fen();
     let moves = [];
+    let verboseMoves = [];
     let isValid = false;
 
     const fenProbe = new Chess();
@@ -3728,9 +4198,10 @@ class ChessRoyaleApp {
       const pgnProbe = new Chess();
       try {
         pgnProbe.loadPgn(raw);
-        const h = pgnProbe.history();
+        const h = pgnProbe.history({ verbose: true });
         if (h.length > 0) {
-          moves = h;
+          verboseMoves = h;
+          moves = h.map((m) => m.san);
           const headerFen = pgnProbe.header()?.FEN;
           if (headerFen) startFen = headerFen;
           isValid = true;
@@ -3745,6 +4216,10 @@ class ChessRoyaleApp {
       return;
     }
 
+    this._matchEpoch++;
+    this._exitDirectorMode(false);
+    this.scene3d.completeCurrentMoveImmediately();
+    this.scene3d.clearCheckmateSequence();
     this.multiplayer.leaveRoom();
     const url = new URL(window.location.href);
     url.searchParams.delete('room');
@@ -3761,6 +4236,7 @@ class ChessRoyaleApp {
 
     const playMode = document.getElementById('import-play-mode')?.value || 'local';
     const botLevel = Number(document.getElementById('import-bot-level')?.value || 5);
+    const isDirector = playMode === 'director' && verboseMoves.length > 0;
 
     this.chess.load(startFen);
     this.evalHistory = [evaluateBoardScore(this.chess.fen()).pawns || 0];
@@ -3773,20 +4249,22 @@ class ChessRoyaleApp {
         clocks: { w: 600000, b: 600000 },
       },
     ];
-    for (const san of moves) {
-      const res = this.chess.move(san);
-      if (!res) break;
-      const ev = evaluateBoardScore(this.chess.fen());
-      this.evalHistory.push(ev.mateIn === 0 ? (ev.winner === 'w' ? 15 : -15) : ev.pawns);
-      this.moveSnapshots.push({
-        ply: this.moveSnapshots.length,
-        san: res.san,
-        from: res.from,
-        to: res.to,
-        fen: this.chess.fen(),
-        lastMove: { from: res.from, to: res.to, san: res.san },
-        clocks: { w: 600000, b: 600000 },
-      });
+    if (!isDirector) {
+      for (const san of moves) {
+        const res = this.chess.move(san);
+        if (!res) break;
+        const ev = evaluateBoardScore(this.chess.fen());
+        this.evalHistory.push(ev.mateIn === 0 ? (ev.winner === 'w' ? 15 : -15) : ev.pawns);
+        this.moveSnapshots.push({
+          ply: this.moveSnapshots.length,
+          san: res.san,
+          from: res.from,
+          to: res.to,
+          fen: this.chess.fen(),
+          lastMove: { from: res.from, to: res.to, san: res.san },
+          clocks: { w: 600000, b: 600000 },
+        });
+      }
     }
     this._saveSnapshots();
 
@@ -3813,6 +4291,24 @@ class ChessRoyaleApp {
     this._onlineMovesList = null;
     this._onlineRoomSnapshot = null;
 
+    if (isDirector) {
+      this.directorState = {
+        active: true,
+        moves: verboseMoves.map((m) => ({
+          from: m.from,
+          to: m.to,
+          promotion: m.promotion || 'q',
+          san: m.san,
+        })),
+        cursor: 0,
+        autoPlay: false,
+        timer: null,
+        premoveTimer: null,
+      };
+      this._updateDirectorUI();
+    }
+
+    this._updateSideToggleButton();
     this._closeModal('modal-import-position');
     this._hideGameOver();
     this._hideMainMenu();
@@ -3821,7 +4317,9 @@ class ChessRoyaleApp {
     this._updateConnectionBadge();
     this._renderAll();
     this._toast(
-      moves.length > 0
+      isDirector
+        ? `Modo Diretor pronto (${verboseMoves.length} lances)! Use ▶ ou Próximo.`
+        : moves.length > 0
         ? `PGN importado (${moves.length} lances)!`
         : `Posição FEN carregada (${this.gameMode === 'bot' ? 'vs Bot' : 'Análise Livre'}).`
     );
@@ -3840,5 +4338,46 @@ class ChessRoyaleApp {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-  window.__chessApp = new ChessRoyaleApp();
+  const app = new ChessRoyaleApp();
+  window.__chessApp = app;
+  window.wizardChess = {
+    setCameraPreset: (preset, opts) => app.scene3d.setCameraView(preset, opts),
+    setCameraKeySpeedPercent: (pct) => app.scene3d.setCameraKeySpeedPercent(pct),
+    setCameraRotSpeedPercent: (pct) => app.scene3d.setCameraRotSpeedPercent(pct),
+    toggleUI: (force) => app._toggleCinematicUI(force),
+    triggerAIMoveNow: () => app._triggerAIMoveNow(),
+    setSinglePlayerSide: (color) => {
+      app.humanColor = color === 'b' ? 'b' : 'w';
+      app.lastGameConfig.humanColor = app.humanColor;
+      app._updateSideToggleButton();
+      app.scene3d.setCameraView(app.humanColor);
+    },
+    replayCheckmateFall: () =>
+      app.scene3d.replayCheckmateFall({
+        onKingImpact: () => audioFX.playKingFall(),
+      }),
+    setCinematicCaptures: (enabled) => app.scene3d.setCinematicCaptures(enabled),
+    setWallStoneLook: (idx) => app.scene3d.setWallStoneLook(idx),
+    setFloorStoneLook: (idx) => app.scene3d.setFloorStoneLook(idx),
+    getState: () => ({
+      gameMode: app.gameMode,
+      turn: app.chess.turn(),
+      humanColor: app.humanColor,
+      isInMenu: app.isInMenu,
+      director: { active: app.directorState.active, cursor: app.directorState.cursor },
+      scene: app.scene3d.getWizardState(),
+    }),
+    triggerDemoCapture: async () => {
+      app._startLocalOrBotGame({
+        mode: 'local',
+        variant: 'standard',
+        botLevel: 3,
+        humanColor: 'w',
+        timeControl: { initialSeconds: 0, incrementSeconds: 0 },
+      });
+      await app._commitMove({ from: 'e2', to: 'e4' }, { instant: true });
+      await app._commitMove({ from: 'd7', to: 'd5' }, { instant: true });
+      await app._commitMove({ from: 'e4', to: 'd5' });
+    },
+  };
 });

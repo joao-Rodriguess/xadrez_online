@@ -155,6 +155,35 @@ export const MUSIC_TRACKS = {
       {},
     ],
   },
+  sanctum_cathedral: {
+    id: 'sanctum_cathedral',
+    label: '♪ Catedral Sombria (Wizard)',
+    shortLabel: 'Catedral',
+    bpm: 54,
+    filterFreq: 950,
+    delayTime: 0.48,
+    delayFeedback: 0.40,
+    wave: 'triangle',
+    padWave: 'sine',
+    steps: [
+      { bass: 73.42, pad: [146.83, 174.61, 220.0], lead: 440.0 },
+      {},
+      { lead: 349.23 },
+      { lead: 329.63 },
+      { bass: 65.41, pad: [130.81, 174.61, 220.0], lead: 392.0 },
+      {},
+      { lead: 349.23 },
+      {},
+      { bass: 58.27, pad: [116.54, 146.83, 220.0], lead: 349.23 },
+      {},
+      { lead: 293.66 },
+      { lead: 329.63 },
+      { bass: 55.0, pad: [110.0, 138.59, 164.81], lead: 329.63 },
+      {},
+      { lead: 277.18 },
+      {},
+    ],
+  },
 };
 
 class AudioFX {
@@ -548,6 +577,129 @@ class AudioFX {
     gain.connect(ctx.destination);
     osc.start(now);
     osc.stop(now + 0.045);
+  }
+
+  playSwordClash() {
+    this.vibrate(18);
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    for (const [f1, f2, amp] of [
+      [1480, 920, 0.10],
+      [2190, 1340, 0.08],
+      [3120, 1980, 0.05],
+    ]) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(2800, now);
+      bp.Q.setValueAtTime(1.8, now);
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(f1, now);
+      osc.frequency.exponentialRampToValueAtTime(f2, now + 0.14);
+      gain.gain.setValueAtTime(amp, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      osc.connect(bp);
+      bp.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.17);
+    }
+  }
+
+  playStoneShatter() {
+    this.vibrate([35, 30, 60]);
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // Sub-thud de impacto pesado
+    const subOsc = ctx.createOscillator();
+    const subGain = ctx.createGain();
+    subOsc.type = 'sine';
+    subOsc.frequency.setValueAtTime(110, now);
+    subOsc.frequency.exponentialRampToValueAtTime(38, now + 0.22);
+    subGain.gain.setValueAtTime(0.28, now);
+    subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+    subOsc.connect(subGain);
+    subGain.connect(ctx.destination);
+    subOsc.start(now);
+    subOsc.stop(now + 0.25);
+
+    // Múltiplos estilhaços de pedra em bursts escalonados
+    for (const [offset, freq, dur, amp] of [
+      [0.0, 920, 0.14, 0.24],
+      [0.045, 1380, 0.12, 0.18],
+      [0.095, 480, 0.16, 0.16],
+    ]) {
+      const t = now + offset;
+      const bufSize = Math.floor(ctx.sampleRate * dur);
+      const buffer = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.28));
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(freq, t);
+      bp.Q.setValueAtTime(1.1, t);
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(amp, t);
+      ng.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      noise.connect(bp);
+      bp.connect(ng);
+      ng.connect(ctx.destination);
+      noise.start(t);
+    }
+  }
+
+  playKingFall() {
+    this.vibrate([60, 40, 90, 30, 40]);
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    for (const [offset, startFreq, endFreq, amp, dur] of [
+      [0.0, 95, 30, 0.34, 0.24],
+      [0.21, 78, 34, 0.18, 0.15],
+      [0.38, 66, 36, 0.09, 0.10],
+    ]) {
+      const t = now + offset;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(startFreq, t);
+      osc.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
+      gain.gain.setValueAtTime(amp, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
+
+      const bufSize = Math.floor(ctx.sampleRate * dur);
+      const buffer = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.25));
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(320, t);
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(amp * 0.65, t);
+      ng.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      noise.connect(lp);
+      lp.connect(ng);
+      ng.connect(ctx.destination);
+      noise.start(t);
+    }
   }
 }
 
