@@ -16,6 +16,7 @@ import {
   applyCathedralVariant,
   getCachedWizardMat,
 } from './wizardAssets.js';
+import { getOrBuildGrandArena, enforceGrandArenaBounds } from './arenaEnvironments3D.js';
 
 export const LIGHTING_MODES = {
   dark: {
@@ -68,6 +69,13 @@ export const LIGHTING_MODES = {
   },
 };
 
+export const LEGACY_BOARD_THEME_MAP = {
+  cathedral_crimson: 'arena_volcano',
+  cathedral_frost: 'arena_cosmos',
+  cathedral_emerald: 'arena_cyber',
+  cathedral_solar: 'arena_olympus',
+};
+
 export const BOARD_THEMES = {
   gothic_cathedral: {
     id: 'gothic_cathedral',
@@ -83,61 +91,95 @@ export const BOARD_THEMES = {
     isCathedral: true,
     cathedralVariant: 'gothic_cathedral',
   },
-  cathedral_crimson: {
-    id: 'cathedral_crimson',
-    label: 'Catedral de Sangue (Eclipse)',
-    lightSquare: '#e8c5c8',
-    darkSquare: '#1f0e13',
-    frame: '#1a0a0f',
-    frameAccent: '#d9384a',
-    groutColor: '#14060a',
-    bgColor: '#120508',
-    roughness: 0.32,
-    metalness: 0.14,
-    isCathedral: true,
-    cathedralVariant: 'cathedral_crimson',
+  arena_colosseum: {
+    id: 'arena_colosseum',
+    label: 'Coliseu Imperial (Pôr do Sol)',
+    lightSquare: '#eadcc3',
+    darkSquare: '#3b241c',
+    frame: '#2a1a14',
+    frameAccent: '#d4af37',
+    groutColor: '#21130e',
+    bgColor: '#3b211a',
+    fogColor: '#c97848',
+    fogDensity: 0.0028,
+    exposureScale: 0.96,
+    envIntensity: 0.52,
+    tileStyle: 'stone',
+    roughness: 0.42,
+    metalness: 0.08,
+    isGrandArena: true,
   },
-  cathedral_frost: {
-    id: 'cathedral_frost',
-    label: 'Catedral Gélida (Inverno)',
-    lightSquare: '#d8e8f5',
-    darkSquare: '#101f30',
-    frame: '#0d1826',
-    frameAccent: '#56c4ff',
-    groutColor: '#0a121d',
-    bgColor: '#07111c',
-    roughness: 0.28,
+  arena_olympus: {
+    id: 'arena_olympus',
+    label: 'Templo do Olimpo (Nuvens)',
+    lightSquare: '#f4f2ec',
+    darkSquare: '#1e3a5f',
+    frame: '#e2e8f0',
+    frameAccent: '#f5c451',
+    groutColor: '#1e293b',
+    bgColor: '#7cbce8',
+    fogColor: '#cde7f9',
+    fogDensity: 0.0022,
+    exposureScale: 0.94,
+    envIntensity: 0.58,
+    tileStyle: 'marble',
+    roughness: 0.24,
+    metalness: 0.08,
+    isGrandArena: true,
+  },
+  arena_volcano: {
+    id: 'arena_volcano',
+    label: 'Fortaleza Vulcânica (Lava)',
+    lightSquare: '#d6c3b3',
+    darkSquare: '#191418',
+    frame: '#141014',
+    frameAccent: '#f97316',
+    groutColor: '#2a0d08',
+    bgColor: '#1c0705',
+    fogColor: '#661a0a',
+    fogDensity: 0.0036,
+    exposureScale: 1.0,
+    envIntensity: 0.48,
+    tileStyle: 'stone',
+    roughness: 0.36,
     metalness: 0.16,
-    isCathedral: true,
-    cathedralVariant: 'cathedral_frost',
+    isGrandArena: true,
   },
-  cathedral_emerald: {
-    id: 'cathedral_emerald',
-    label: 'Catedral Esmeralda (Arcana)',
-    lightSquare: '#cbe3d4',
-    darkSquare: '#0e2117',
-    frame: '#0a1811',
-    frameAccent: '#22d37a',
-    groutColor: '#07120c',
-    bgColor: '#06120b',
-    roughness: 0.32,
-    metalness: 0.12,
-    isCathedral: true,
-    cathedralVariant: 'cathedral_emerald',
+  arena_cyber: {
+    id: 'arena_cyber',
+    label: 'Cidadela Cyber (Metrópole Neon)',
+    lightSquare: '#dbeafe',
+    darkSquare: '#0f172a',
+    frame: '#0b1020',
+    frameAccent: '#00f5d4',
+    groutColor: '#060914',
+    bgColor: '#070b1a',
+    fogColor: '#131d3d',
+    fogDensity: 0.0032,
+    exposureScale: 1.0,
+    envIntensity: 0.55,
+    tileStyle: 'tech',
+    roughness: 0.22,
+    metalness: 0.45,
+    isGrandArena: true,
   },
-  cathedral_solar: {
-    id: 'cathedral_solar',
-    label: 'Catedral Solar (Dourada)',
-    lightSquare: '#f2e5c6',
-    darkSquare: '#291e0e',
-    frame: '#1f1609',
-    frameAccent: '#f6c445',
-    groutColor: '#140e05',
-    bgColor: '#140e06',
-    roughness: 0.30,
-    metalness: 0.16,
-    isCathedral: true,
-    cathedralVariant: 'cathedral_solar',
+  arena_cosmos: {
+    id: 'arena_cosmos',
+    label: 'Observatório Cósmico (Espaço)',
+    lightSquare: '#e0e7ff',
+    darkSquare: '#12152b',
+    frame: '#0d1022',
+    frameAccent: '#f5c451',
+    groutColor: '#090b18',
+    bgColor: '#040612',
+    fogColor: '#0e1330',
+    fogDensity: 0.0018,
+    exposureScale: 1.0,
+    envIntensity: 0.55,
+    tileStyle: 'marble',
+    roughness: 0.26,
+    metalness: 0.22,
+    isGrandArena: true,
   },
   dark_obsidian: {
     id: 'dark_obsidian',
@@ -288,6 +330,7 @@ function createProceduralTileTexture(hexColor, isLight, themeId, squareLabel) {
   ctx.fillStyle = hexColor;
   ctx.fillRect(0, 0, 256, 256);
 
+  const tileStyle = BOARD_THEMES[themeId]?.tileStyle;
   if (themeId === 'classic_wood') {
     ctx.strokeStyle = isLight ? 'rgba(139, 90, 43, 0.14)' : 'rgba(20, 10, 2, 0.28)';
     ctx.lineWidth = 2;
@@ -298,7 +341,12 @@ function createProceduralTileTexture(hexColor, isLight, themeId, squareLabel) {
       ctx.bezierCurveTo(85, y + Math.sin(i) * 8, 170, y - Math.cos(i) * 8, 256, y);
       ctx.stroke();
     }
-  } else if (themeId === 'marble_royal' || themeId === 'crystal_glass' || BOARD_THEMES[themeId]?.isCathedral) {
+  } else if (
+    themeId === 'marble_royal' ||
+    themeId === 'crystal_glass' ||
+    BOARD_THEMES[themeId]?.isCathedral ||
+    tileStyle === 'marble'
+  ) {
     ctx.strokeStyle = isLight ? 'rgba(71, 85, 105, 0.14)' : 'rgba(226, 232, 240, 0.10)';
     ctx.lineWidth = 1.6;
     for (let i = 0; i < 8; i++) {
@@ -307,14 +355,14 @@ function createProceduralTileTexture(hexColor, isLight, themeId, squareLabel) {
       ctx.quadraticCurveTo((i * 73) % 256, 128, (i * 53 + 40) % 256, 256);
       ctx.stroke();
     }
-  } else if (themeId === 'cyber_neon') {
+  } else if (themeId === 'cyber_neon' || tileStyle === 'tech') {
     ctx.strokeStyle = isLight ? 'rgba(56, 189, 248, 0.45)' : 'rgba(0, 245, 212, 0.35)';
     ctx.lineWidth = 4;
     ctx.strokeRect(5, 5, 246, 246);
     ctx.strokeStyle = 'rgba(0, 245, 212, 0.16)';
     ctx.lineWidth = 1.5;
     ctx.strokeRect(20, 20, 216, 216);
-  } else if (themeId === 'medieval_stone') {
+  } else if (themeId === 'medieval_stone' || tileStyle === 'stone') {
     for (let i = 0; i < 240; i++) {
       ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.07)';
       ctx.fillRect((i * 41) % 252, (i * 89) % 252, 4, 4);
@@ -384,7 +432,7 @@ export class Scene3D {
     const w = container.clientWidth || window.innerWidth;
     const h = container.clientHeight || window.innerHeight;
 
-    this.camera = new THREE.PerspectiveCamera(40, w / h, 0.25, 220);
+    this.camera = new THREE.PerspectiveCamera(40, w / h, 0.25, 450);
     this.camera.position.set(0, 4.8, 8.2);
 
     this.isCoarsePointer = Boolean(window.matchMedia?.('(pointer: coarse)').matches);
@@ -443,8 +491,10 @@ export class Scene3D {
     this.effectsGroup = new THREE.Group();
     this.ambientGroup = new THREE.Group();
     this.cathedralContainer = new THREE.Group();
+    this.grandArenaContainer = new THREE.Group();
     this.scene.add(
       this.cathedralContainer,
+      this.grandArenaContainer,
       this.boardGroup,
       this.piecesGroup,
       this.markersGroup,
@@ -456,6 +506,8 @@ export class Scene3D {
     );
 
     this.cathedralGroup = null;
+    this.activeGrandArena = null;
+    this._grandArenaMap = new Map();
     this.cathedralLightsGroup = null;
     this.cathedralLightsBundle = null;
 
@@ -630,9 +682,27 @@ export class Scene3D {
     return Boolean(BOARD_THEMES[this.themeId]?.isCathedral && this.cathedralGroup);
   }
 
+  _isGrandArenaActive() {
+    return Boolean(BOARD_THEMES[this.themeId]?.isGrandArena && this.activeGrandArena);
+  }
+
+  _isImmersionArenaActive() {
+    return this._isCathedralActive() || this._isGrandArenaActive();
+  }
+
+  _applyCameraBounds(prevPos, curPos, target, opts = {}) {
+    if (this._isCathedralActive()) {
+      enforceCathedralBoundsAndSolidColumns(prevPos, curPos, target, opts);
+    } else if (this._isGrandArenaActive()) {
+      enforceGrandArenaBounds(curPos, target, this.activeGrandArena);
+    }
+  }
+
   _applyCathedralVisibility() {
     const theme = BOARD_THEMES[this.themeId];
     const isCathedralTheme = Boolean(theme?.isCathedral);
+    const isGrandArenaTheme = Boolean(theme?.isGrandArena);
+    const isImmersionTheme = isCathedralTheme || isGrandArenaTheme;
     const showCathedral = isCathedralTheme && Boolean(this.cathedralGroup);
 
     if (this.cathedralGroup) {
@@ -642,11 +712,31 @@ export class Scene3D {
       this.cathedralLightsGroup.visible = showCathedral;
     }
 
-    if (this.ambientLight) this.ambientLight.visible = !showCathedral;
-    if (this.dirLight) this.dirLight.visible = !showCathedral;
-    if (this.rimLight) this.rimLight.visible = !showCathedral;
-    if (this.warmLight) this.warmLight.visible = !showCathedral;
-    if (this.floorMesh) this.floorMesh.visible = !isCathedralTheme;
+    for (const [id, ar] of this._grandArenaMap.entries()) {
+      const showAr = isGrandArenaTheme && id === this.themeId;
+      ar.group.visible = showAr;
+      ar.lightsGroup.visible = showAr;
+    }
+
+    if (isGrandArenaTheme) {
+      const arena = getOrBuildGrandArena(this.themeId, this.renderer, this.isCoarsePointer);
+      if (!this._grandArenaMap.has(this.themeId)) {
+        this._grandArenaMap.set(this.themeId, arena);
+        this.grandArenaContainer.add(arena.group);
+        this.grandArenaContainer.add(arena.lightsGroup);
+      }
+      arena.group.visible = true;
+      arena.lightsGroup.visible = true;
+      this.activeGrandArena = arena;
+    } else {
+      this.activeGrandArena = null;
+    }
+
+    if (this.ambientLight) this.ambientLight.visible = !showCathedral && !isGrandArenaTheme;
+    if (this.dirLight) this.dirLight.visible = !showCathedral && !isGrandArenaTheme;
+    if (this.rimLight) this.rimLight.visible = !showCathedral && !isGrandArenaTheme;
+    if (this.warmLight) this.warmLight.visible = !showCathedral && !isGrandArenaTheme;
+    if (this.floorMesh) this.floorMesh.visible = !isImmersionTheme;
 
     if (showCathedral) {
       const variantId = theme?.cathedralVariant || 'gothic_cathedral';
@@ -661,6 +751,15 @@ export class Scene3D {
       }
       this.controls.minDistance = 2.8;
       this.controls.maxDistance = 68.0;
+      this.controls.maxPolarAngle = Math.PI * 0.88;
+      this.controls.minPolarAngle = 0.05;
+    } else if (isGrandArenaTheme && this.activeGrandArena) {
+      this.scene.environment = this.activeGrandArena.envTex || this._roomEnvTex;
+      if ('environmentIntensity' in this.scene) {
+        this.scene.environmentIntensity = theme?.envIntensity ?? 0.52;
+      }
+      this.controls.minDistance = 2.8;
+      this.controls.maxDistance = this.activeGrandArena.maxCamRadius ?? 28.0;
       this.controls.maxPolarAngle = Math.PI * 0.88;
       this.controls.minPolarAngle = 0.05;
     } else {
@@ -710,9 +809,13 @@ export class Scene3D {
     if (this.rimLight) this.rimLight.intensity = cfg.rimIntensity;
     if (this.warmLight) this.warmLight.intensity = cfg.warmIntensity;
 
+    const theme = BOARD_THEMES[this.themeId] || BOARD_THEMES.dark_obsidian;
     const isCath = this._isCathedralActive();
+    const isGrandArena = this._isGrandArenaActive();
+    const isImmersion = isCath || isGrandArena;
     if (this.renderer) {
-      this.renderer.toneMappingExposure = isCath ? cfg.cathedralExposure : cfg.exposure;
+      const baseExp = isImmersion ? cfg.cathedralExposure : cfg.exposure;
+      this.renderer.toneMappingExposure = baseExp * (theme.exposureScale ?? 1.0);
     }
 
     if (this.cathedralLightsBundle) {
@@ -730,21 +833,34 @@ export class Scene3D {
       }
     }
 
-    const theme = BOARD_THEMES[this.themeId] || BOARD_THEMES.dark_obsidian;
+    if (this.activeGrandArena?.lightsGroup) {
+      const m = cfg.cathedralLightMult;
+      this.activeGrandArena.lightsGroup.traverse((child) => {
+        if (child.isLight) {
+          child.intensity = (child.userData.baseIntensity ?? child.intensity) * m;
+        }
+      });
+    }
+
     const bg = new THREE.Color(theme.bgColor).multiplyScalar(
-      isCath ? Math.max(0.7, cfg.bgMultiplier) : cfg.bgMultiplier
+      isImmersion ? Math.max(0.7, cfg.bgMultiplier) : cfg.bgMultiplier
     );
     this.scene.background = bg;
-    if (this.scene.fog) this.scene.fog.color.copy(bg);
+    if (this.scene.fog) {
+      const fogCol = isGrandArena
+        ? new THREE.Color(theme.fogColor || theme.bgColor).multiplyScalar(Math.max(0.7, cfg.bgMultiplier))
+        : bg;
+      this.scene.fog.color.copy(fogCol);
+    }
     if (this.floorMesh?.material) {
       this.floorMesh.material.color.copy(bg);
     }
     if (this.ambientGroup) {
-      this.ambientGroup.visible = !isCath && Boolean(cfg.showAmbientParticles);
+      this.ambientGroup.visible = !isImmersion && Boolean(cfg.showAmbientParticles);
     }
     for (const mesh of this.squareMeshes.values()) {
       if (mesh.material && 'clearcoat' in mesh.material) {
-        mesh.material.clearcoat = isCath ? Math.min(0.28, cfg.tileClearcoat) : cfg.tileClearcoat;
+        mesh.material.clearcoat = isImmersion ? Math.min(0.32, cfg.tileClearcoat) : cfg.tileClearcoat;
       }
     }
     this.markShadowDirty();
@@ -764,14 +880,17 @@ export class Scene3D {
     this.squareMeshes.clear();
 
     const theme = BOARD_THEMES[this.themeId] || BOARD_THEMES.dark_obsidian;
-    const isCathedral = Boolean(theme.isCathedral);
+    const isImmersion = Boolean(theme.isCathedral || theme.isGrandArena);
     this.scene.background = new THREE.Color(theme.bgColor);
-    this.scene.fog = new THREE.FogExp2(
-      theme.bgColor,
-      isCathedral ? 0.015 / WIZARD_SCALE : 0.02
-    );
+    const fogHex = theme.fogColor || theme.bgColor;
+    const fogDens = theme.isGrandArena
+      ? (theme.fogDensity ?? 0.003)
+      : isImmersion
+        ? 0.015 / WIZARD_SCALE
+        : 0.02;
+    this.scene.fog = new THREE.FogExp2(fogHex, fogDens);
 
-    if (isCathedral) {
+    if (isImmersion) {
       // Tabuleiro gótico sentado sobre o Altar de Obsidiana da catedral (altar top em y ≈ -0.156)
       const tileH = 0.106;
       const tileGeo = new THREE.BoxGeometry(0.985, tileH, 0.985);
@@ -969,8 +1088,9 @@ export class Scene3D {
   }
 
   setBoardTheme(themeId) {
-    if (!BOARD_THEMES[themeId]) return;
-    this.themeId = themeId;
+    const resolvedId = LEGACY_BOARD_THEME_MAP[themeId] || themeId;
+    if (!BOARD_THEMES[resolvedId]) return;
+    this.themeId = resolvedId;
     this._buildBoard();
     this._applyCathedralVisibility();
     this.setLightingMode(this.lightingMode);
@@ -1507,7 +1627,7 @@ export class Scene3D {
   setCameraView(preset = 'player', opts = {}) {
     const { immediate = false, allowFlip = false } = opts || {};
     this.menuOrbit = false;
-    const isCath = this._isCathedralActive();
+    const isCath = this._isImmersionArenaActive();
     const zoom = this._getAspectZoomMultiplier();
 
     let resolvedPreset = preset;
@@ -1576,11 +1696,7 @@ export class Scene3D {
     }
 
     basePos.multiplyScalar(zoom);
-    if (isCath) {
-      enforceCathedralBoundsAndSolidColumns(basePos, basePos, target, {
-        isAnimatingMove: true,
-      });
-    }
+    this._applyCameraBounds(basePos, basePos, target, { isAnimatingMove: true });
 
     if (immediate) {
       this.cameraGoal = null;
@@ -1604,7 +1720,7 @@ export class Scene3D {
     if (this.menuOrbit) {
       this.heldCameraKeys.clear();
       this.cameraGoal = null;
-      this.controls.target.set(0, this._isCathedralActive() ? 0.55 : 0.25, 0);
+      this.controls.target.set(0, this._isImmersionArenaActive() ? 0.55 : 0.25, 0);
     }
   }
 
@@ -2412,11 +2528,9 @@ export class Scene3D {
         this.controls.target.lerpVectors(duelTargetEnd, savedTarget, easeRet);
       }
 
-      if (this._isCathedralActive()) {
-        enforceCathedralBoundsAndSolidColumns(null, this.camera.position, this.controls.target, {
-          isAnimatingMove: true,
-        });
-      }
+      this._applyCameraBounds(null, this.camera.position, this.controls.target, {
+        isAnimatingMove: true,
+      });
       this.camera.lookAt(this.controls.target);
 
       if (elapsed >= totalDuration) {
@@ -3113,11 +3227,9 @@ export class Scene3D {
         0.18 * S,
         homePos.z + fallDirZ * 0.22 * S
       );
-      if (this._isCathedralActive()) {
-        enforceCathedralBoundsAndSolidColumns(goalPos, goalPos, goalTarget, {
-          isAnimatingMove: true,
-        });
-      }
+      this._applyCameraBounds(goalPos, goalPos, goalTarget, {
+        isAnimatingMove: true,
+      });
       this.cameraGoal = { pos: goalPos, target: goalTarget };
     }
 
@@ -3294,8 +3406,8 @@ export class Scene3D {
       const rawStep = this.keyMoveVelocity.clone().multiplyScalar(dt);
       this.camera.position.add(rawStep);
       this.controls.target.add(rawStep);
-      if (this._isCathedralActive()) {
-        enforceCathedralBoundsAndSolidColumns(preStepCam, this.camera.position, this.controls.target, {
+      if (this._isImmersionArenaActive()) {
+        this._applyCameraBounds(preStepCam, this.camera.position, this.controls.target, {
           isAnimatingMove: false,
           pieceMeshes: this.pieceMeshes,
           telemetry: this.wizardTelemetry,
@@ -3328,12 +3440,18 @@ export class Scene3D {
     const dt = Math.min(this._clock.getDelta(), 0.05);
     const elapsed = this._clock.elapsedTime;
     const isCath = this._isCathedralActive();
+    const isImmersion = this._isImmersionArenaActive();
 
     this._prevCamPos.copy(this.camera.position);
 
     // Rigged piece mixers (Idle / Move / Attack / Shatter)
     for (let i = 0; i < this.activeMixers.length; i++) {
       this.activeMixers[i].update(dt);
+    }
+
+    // Animated hero costume parts (Strange mandalas, Scarlet chaos orbs, Lantern shield)
+    for (const piece of this.pieceMeshes.values()) {
+      piece.userData?.onTickCostume?.(dt);
     }
 
     // Active concrete move / cinematic duel
@@ -3357,14 +3475,14 @@ export class Scene3D {
       } else if (this.menuOrbit) {
         this._menuOrbitAngle += dt * 0.22;
         const zoom = this._getAspectZoomMultiplier();
-        const radius = (isCath ? 10.2 : 9.6) * zoom;
-        const height = (isCath ? 4.4 : 6.2) * zoom;
+        const radius = (isImmersion ? 10.2 : 9.6) * zoom;
+        const height = (isImmersion ? 4.4 : 6.2) * zoom;
         this.camera.position.set(
           Math.sin(this._menuOrbitAngle) * radius,
           height,
           Math.cos(this._menuOrbitAngle) * radius
         );
-        this.controls.target.set(0, isCath ? 0.55 : 0.25, 0);
+        this.controls.target.set(0, isImmersion ? 0.55 : 0.25, 0);
       }
     }
 
@@ -3507,7 +3625,7 @@ export class Scene3D {
       }
     }
 
-    // Cathedral braziers & flickering firelight
+    // Cathedral braziers & flickering firelight OR active Grand Arena animations
     if (isCath) {
       const lMult = LIGHTING_MODES[this.lightingMode]?.cathedralLightMult ?? 1.0;
       wizardAssetStore.updateCathedralAtmosphere(
@@ -3515,6 +3633,9 @@ export class Scene3D {
         this.cathedralLightsBundle?.brazierLights,
         lMult
       );
+    } else if (this._isGrandArenaActive()) {
+      const lMult = LIGHTING_MODES[this.lightingMode]?.cathedralLightMult ?? 1.0;
+      this.activeGrandArena.update(elapsed, dt, lMult);
     }
 
     // Landing shockwaves expansion
@@ -3594,8 +3715,8 @@ export class Scene3D {
 
     if (!this.isAnimatingMove) {
       this.controls.update();
-      if (isCath) {
-        enforceCathedralBoundsAndSolidColumns(
+      if (isImmersion) {
+        this._applyCameraBounds(
           this._prevCamPos,
           this.camera.position,
           this.controls.target,

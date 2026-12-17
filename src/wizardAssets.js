@@ -1472,12 +1472,14 @@ export function cloneWizardPiece(typeOrLetter, colorSide, pieceConfig = null, th
     colorSide === 'w' ? WIZARD_SHARED_MATS.whitePieceMat : WIZARD_SHARED_MATS.blackPieceMat;
   let trimMat = WIZARD_SHARED_MATS.goldTrimMat;
   let steelMat = WIZARD_SHARED_MATS.forgedSteelMat;
+  let glowMat = trimMat;
   let shatterColor = colorSide === 'w' ? 0xd9d2c5 : 0x262932;
 
   if (themePalette && themePalette.primary) {
     primaryMat = getCachedWizardMat(themePalette.primary);
     trimMat = themePalette.trim ? getCachedWizardMat(themePalette.trim) : WIZARD_SHARED_MATS.goldTrimMat;
     steelMat = themePalette.steel ? getCachedWizardMat(themePalette.steel) : WIZARD_SHARED_MATS.forgedSteelMat;
+    glowMat = themePalette.glow ? getCachedWizardMat(themePalette.glow) : trimMat;
     shatterColor = themePalette.shatterColor || themePalette.primary.color || shatterColor;
   } else if (!isDefaultWizardConfig(colorSide, pieceConfig)) {
     const colHex =
@@ -1514,6 +1516,15 @@ export function cloneWizardPiece(typeOrLetter, colorSide, pieceConfig = null, th
         emissiveIntensity: Math.min(0.95, emissiveInt * 0.65),
         clearcoat: 0.25,
       });
+      glowMat = getCachedWizardMat({
+        color: accentHex,
+        metalness: 0.4,
+        roughness: 0.18,
+        emissive: accentHex,
+        emissiveIntensity: Math.min(1.6, Math.max(0.8, emissiveInt)),
+      });
+    } else {
+      glowMat = trimMat;
     }
     shatterColor = colHex;
   }
@@ -1526,11 +1537,12 @@ export function cloneWizardPiece(typeOrLetter, colorSide, pieceConfig = null, th
     }
     if (child.isMesh) {
       const mName = child.material?.name || '';
-      if (
+      if (mName.includes('Glow')) {
+        child.material = glowMat;
+      } else if (
         mName.includes('Gold') ||
         mName.includes('Trim') ||
-        mName.includes('Bronze') ||
-        mName.includes('Glow')
+        mName.includes('Bronze')
       ) {
         child.material = trimMat;
       } else if (mName.includes('Steel')) {

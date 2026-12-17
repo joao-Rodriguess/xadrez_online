@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { cloneWizardPiece, hasWizardPieceTemplate } from './wizardAssets.js';
+import { attachHeroCostumeToWizardPiece } from './heroCostumes3D.js';
 
 /**
  * Procedural 3D Chess Piece Builder & PBR Material Studio
@@ -150,12 +151,14 @@ const WIZARD_STYLE_PALETTES = {
       primary: { color: '#b91c1c', roughness: 0.22, metalness: 0.78, clearcoat: 0.7 },
       trim: { color: '#f5c451', roughness: 0.18, metalness: 0.88, emissive: '#38bdf8', emissiveIntensity: 0.30, clearcoat: 0.5 },
       steel: { color: '#bae6fd', roughness: 0.14, metalness: 0.75, emissive: '#38bdf8', emissiveIntensity: 1.2 },
+      glow: { color: '#e0f2fe', roughness: 0.12, metalness: 0.4, emissive: '#38bdf8', emissiveIntensity: 1.6 },
       shatterColor: '#dc2626',
     },
     b: {
       primary: { color: '#1f242e', roughness: 0.24, metalness: 0.82, clearcoat: 0.65 },
       trim: { color: '#94a3b8', roughness: 0.20, metalness: 0.88, clearcoat: 0.45 },
       steel: { color: '#fecdd3', roughness: 0.14, metalness: 0.75, emissive: '#f43f5e', emissiveIntensity: 1.05 },
+      glow: { color: '#fecdd3', roughness: 0.12, metalness: 0.4, emissive: '#f43f5e', emissiveIntensity: 1.5 },
       shatterColor: '#334155',
     },
   },
@@ -164,12 +167,14 @@ const WIZARD_STYLE_PALETTES = {
       primary: { color: '#b91c3c', roughness: 0.28, metalness: 0.35, clearcoat: 0.5 },
       trim: { color: '#f43f5e', roughness: 0.22, metalness: 0.65, emissive: '#e11d48', emissiveIntensity: 0.85 },
       steel: { color: '#fda4af', roughness: 0.18, metalness: 0.55, emissive: '#fb7185', emissiveIntensity: 1.1 },
+      glow: { color: '#fda4af', roughness: 0.12, metalness: 0.3, emissive: '#ff2255', emissiveIntensity: 1.65 },
       shatterColor: '#e11d48',
     },
     b: {
       primary: { color: '#2e1026', roughness: 0.26, metalness: 0.42, clearcoat: 0.5 },
       trim: { color: '#be123c', roughness: 0.24, metalness: 0.70, emissive: '#9f1239', emissiveIntensity: 0.75 },
       steel: { color: '#fda4af', roughness: 0.20, metalness: 0.65, emissive: '#e11d48', emissiveIntensity: 0.85 },
+      glow: { color: '#fb7185', roughness: 0.14, metalness: 0.35, emissive: '#ff2255', emissiveIntensity: 1.35 },
       shatterColor: '#9f1239',
     },
   },
@@ -178,12 +183,14 @@ const WIZARD_STYLE_PALETTES = {
       primary: { color: '#cbd5e1', roughness: 0.20, metalness: 0.82, clearcoat: 0.45 },
       trim: { color: '#eab308', roughness: 0.20, metalness: 0.88, clearcoat: 0.4 },
       steel: { color: '#e0f2fe', roughness: 0.14, metalness: 0.86, emissive: '#38bdf8', emissiveIntensity: 0.95 },
+      glow: { color: '#bae6fd', roughness: 0.12, metalness: 0.45, emissive: '#38bdf8', emissiveIntensity: 1.5 },
       shatterColor: '#93c5fd',
     },
     b: {
       primary: { color: '#1e293b', roughness: 0.24, metalness: 0.84, clearcoat: 0.45 },
       trim: { color: '#d97706', roughness: 0.24, metalness: 0.86, clearcoat: 0.35 },
       steel: { color: '#bae6fd', roughness: 0.16, metalness: 0.86, emissive: '#0284c7', emissiveIntensity: 0.85 },
+      glow: { color: '#7dd3fc', roughness: 0.14, metalness: 0.45, emissive: '#0284c7', emissiveIntensity: 1.35 },
       shatterColor: '#38bdf8',
     },
   },
@@ -192,12 +199,14 @@ const WIZARD_STYLE_PALETTES = {
       primary: { color: '#1d4ed8', roughness: 0.32, metalness: 0.32, clearcoat: 0.35 },
       trim: { color: '#f59e0b', roughness: 0.20, metalness: 0.86, emissive: '#22c55e', emissiveIntensity: 0.45 },
       steel: { color: '#fde68a', roughness: 0.18, metalness: 0.72, emissive: '#f59e0b', emissiveIntensity: 0.95 },
+      glow: { color: '#86efac', roughness: 0.12, metalness: 0.3, emissive: '#22c55e', emissiveIntensity: 1.5 },
       shatterColor: '#f59e0b',
     },
     b: {
       primary: { color: '#1b122b', roughness: 0.30, metalness: 0.38, clearcoat: 0.4 },
       trim: { color: '#b45309', roughness: 0.24, metalness: 0.84, clearcoat: 0.3 },
       steel: { color: '#e9d5ff', roughness: 0.18, metalness: 0.72, emissive: '#a855f7', emissiveIntensity: 0.85 },
+      glow: { color: '#d8b4fe', roughness: 0.14, metalness: 0.35, emissive: '#a855f7', emissiveIntensity: 1.35 },
       shatterColor: '#a855f7',
     },
   },
@@ -206,12 +215,14 @@ const WIZARD_STYLE_PALETTES = {
       primary: { color: '#dc2626', roughness: 0.26, metalness: 0.38, clearcoat: 0.6 },
       trim: { color: '#2563eb', roughness: 0.24, metalness: 0.62, clearcoat: 0.4 },
       steel: { color: '#f8fafc', roughness: 0.18, metalness: 0.45, emissive: '#e2e8f0', emissiveIntensity: 0.35 },
+      glow: { color: '#f8fafc', roughness: 0.12, metalness: 0.25, emissive: '#f8fafc', emissiveIntensity: 1.0 },
       shatterColor: '#ef4444',
     },
     b: {
       primary: { color: '#111318', roughness: 0.20, metalness: 0.48, clearcoat: 0.85 },
       trim: { color: '#cbd5e1', roughness: 0.20, metalness: 0.82, clearcoat: 0.45 },
       steel: { color: '#f8fafc', roughness: 0.16, metalness: 0.35, emissive: '#94a3b8', emissiveIntensity: 0.3 },
+      glow: { color: '#f8fafc', roughness: 0.12, metalness: 0.25, emissive: '#cbd5e1', emissiveIntensity: 0.9 },
       shatterColor: '#475569',
     },
   },
@@ -220,12 +231,14 @@ const WIZARD_STYLE_PALETTES = {
       primary: { color: '#1d4ed8', roughness: 0.24, metalness: 0.56, clearcoat: 0.55 },
       trim: { color: '#ef4444', roughness: 0.22, metalness: 0.72, clearcoat: 0.45 },
       steel: { color: '#f1f5f9', roughness: 0.15, metalness: 0.90, clearcoat: 0.5 },
+      glow: { color: '#f8fafc', roughness: 0.14, metalness: 0.35, emissive: '#e2e8f0', emissiveIntensity: 0.95 },
       shatterColor: '#3b82f6',
     },
     b: {
       primary: { color: '#162238', roughness: 0.26, metalness: 0.62, clearcoat: 0.5 },
       trim: { color: '#94a3b8', roughness: 0.22, metalness: 0.84, clearcoat: 0.4 },
       steel: { color: '#cbd5e1', roughness: 0.18, metalness: 0.88, clearcoat: 0.4 },
+      glow: { color: '#e2e8f0', roughness: 0.14, metalness: 0.45, emissive: '#94a3b8', emissiveIntensity: 0.7 },
       shatterColor: '#334155',
     },
   },
@@ -234,12 +247,14 @@ const WIZARD_STYLE_PALETTES = {
       primary: { color: '#eab308', roughness: 0.28, metalness: 0.42, clearcoat: 0.4 },
       trim: { color: '#1e3a8a', roughness: 0.26, metalness: 0.52, clearcoat: 0.35 },
       steel: { color: '#f1f5f9', roughness: 0.10, metalness: 0.95, emissive: '#64748b', emissiveIntensity: 0.2 },
+      glow: { color: '#f8fafc', roughness: 0.15, metalness: 0.3, emissive: '#facc15', emissiveIntensity: 0.75 },
       shatterColor: '#facc15',
     },
     b: {
       primary: { color: '#1c1e24', roughness: 0.26, metalness: 0.50, clearcoat: 0.45 },
       trim: { color: '#525866', roughness: 0.24, metalness: 0.68, clearcoat: 0.35 },
       steel: { color: '#e2e8f0', roughness: 0.12, metalness: 0.95, emissive: '#dc2626', emissiveIntensity: 0.3 },
+      glow: { color: '#fca5a5', roughness: 0.15, metalness: 0.35, emissive: '#dc2626', emissiveIntensity: 0.95 },
       shatterColor: '#64748b',
     },
   },
@@ -248,12 +263,14 @@ const WIZARD_STYLE_PALETTES = {
       primary: { color: '#94a3b8', roughness: 0.22, metalness: 0.82, clearcoat: 0.6 },
       trim: { color: '#eab308', roughness: 0.20, metalness: 0.88, clearcoat: 0.45 },
       steel: { color: '#e9d5ff', roughness: 0.16, metalness: 0.76, emissive: '#a855f7', emissiveIntensity: 0.95 },
+      glow: { color: '#e9d5ff', roughness: 0.12, metalness: 0.4, emissive: '#a855f7', emissiveIntensity: 1.5 },
       shatterColor: '#c084fc',
     },
     b: {
       primary: { color: '#12131a', roughness: 0.24, metalness: 0.76, clearcoat: 0.65 },
       trim: { color: '#cbd5e1', roughness: 0.18, metalness: 0.90, clearcoat: 0.5 },
       steel: { color: '#d8b4fe', roughness: 0.16, metalness: 0.80, emissive: '#9333ea', emissiveIntensity: 0.9 },
+      glow: { color: '#d8b4fe', roughness: 0.12, metalness: 0.4, emissive: '#9333ea', emissiveIntensity: 1.45 },
       shatterColor: '#9333ea',
     },
   },
@@ -262,12 +279,14 @@ const WIZARD_STYLE_PALETTES = {
       primary: { color: '#94a3b8', roughness: 0.28, metalness: 0.62, clearcoat: 0.45 },
       trim: { color: '#eab308', roughness: 0.22, metalness: 0.84, clearcoat: 0.4 },
       steel: { color: '#e2e8f0', roughness: 0.16, metalness: 0.88, clearcoat: 0.4 },
+      glow: { color: '#f8fafc', roughness: 0.14, metalness: 0.2, emissive: '#f8fafc', emissiveIntensity: 1.2 },
       shatterColor: '#94a3b8',
     },
     b: {
       primary: { color: '#12141a', roughness: 0.26, metalness: 0.58, clearcoat: 0.55 },
       trim: { color: '#d4a017', roughness: 0.24, metalness: 0.84, clearcoat: 0.35 },
       steel: { color: '#64748b', roughness: 0.18, metalness: 0.88, clearcoat: 0.35 },
+      glow: { color: '#f8fafc', roughness: 0.14, metalness: 0.2, emissive: '#f8fafc', emissiveIntensity: 1.3 },
       shatterColor: '#1e293b',
     },
   },
@@ -276,12 +295,14 @@ const WIZARD_STYLE_PALETTES = {
       primary: { color: '#b91c1c', roughness: 0.26, metalness: 0.44, clearcoat: 0.5 },
       trim: { color: '#f5c451', roughness: 0.18, metalness: 0.90, clearcoat: 0.45 },
       steel: { color: '#eef2ff', roughness: 0.14, metalness: 0.92, emissive: '#fde047', emissiveIntensity: 0.35 },
+      glow: { color: '#fef08a', roughness: 0.14, metalness: 0.4, emissive: '#fde047', emissiveIntensity: 1.2 },
       shatterColor: '#f59e0b',
     },
     b: {
       primary: { color: '#1e293b', roughness: 0.24, metalness: 0.66, clearcoat: 0.55 },
       trim: { color: '#d4af37', roughness: 0.22, metalness: 0.88, clearcoat: 0.4 },
       steel: { color: '#cbd5e1', roughness: 0.16, metalness: 0.90, clearcoat: 0.4 },
+      glow: { color: '#fef08a', roughness: 0.14, metalness: 0.4, emissive: '#f59e0b', emissiveIntensity: 1.05 },
       shatterColor: '#d4af37',
     },
   },
@@ -290,12 +311,14 @@ const WIZARD_STYLE_PALETTES = {
       primary: { color: '#1d4ed8', roughness: 0.24, metalness: 0.50, clearcoat: 0.6 },
       trim: { color: '#dc2626', roughness: 0.22, metalness: 0.65, clearcoat: 0.45 },
       steel: { color: '#e0f2fe', roughness: 0.14, metalness: 0.65, emissive: '#38bdf8', emissiveIntensity: 0.55 },
+      glow: { color: '#fef08a', roughness: 0.14, metalness: 0.35, emissive: '#ef4444', emissiveIntensity: 1.1 },
       shatterColor: '#38bdf8',
     },
     b: {
       primary: { color: '#131722', roughness: 0.22, metalness: 0.68, clearcoat: 0.65 },
       trim: { color: '#e2e8f0', roughness: 0.16, metalness: 0.90, clearcoat: 0.5 },
       steel: { color: '#fecaca', roughness: 0.16, metalness: 0.78, emissive: '#ef4444', emissiveIntensity: 0.8 },
+      glow: { color: '#fecaca', roughness: 0.12, metalness: 0.35, emissive: '#ef4444', emissiveIntensity: 1.35 },
       shatterColor: '#ef4444',
     },
   },
@@ -304,12 +327,14 @@ const WIZARD_STYLE_PALETTES = {
       primary: { color: '#10b981', roughness: 0.20, metalness: 0.56, clearcoat: 0.7 },
       trim: { color: '#d1fae5', roughness: 0.18, metalness: 0.72, emissive: '#10b981', emissiveIntensity: 0.6 },
       steel: { color: '#a7f3d0', roughness: 0.14, metalness: 0.65, emissive: '#22c55e', emissiveIntensity: 1.15 },
+      glow: { color: '#bbf7d0', roughness: 0.10, metalness: 0.3, emissive: '#22ff77', emissiveIntensity: 1.7 },
       shatterColor: '#10b981',
     },
     b: {
       primary: { color: '#0c291e', roughness: 0.24, metalness: 0.60, clearcoat: 0.65 },
       trim: { color: '#059669', roughness: 0.20, metalness: 0.76, emissive: '#10b981', emissiveIntensity: 0.55 },
       steel: { color: '#6ee7b7', roughness: 0.16, metalness: 0.70, emissive: '#16a34a', emissiveIntensity: 0.95 },
+      glow: { color: '#86efac', roughness: 0.10, metalness: 0.3, emissive: '#22ff77', emissiveIntensity: 1.5 },
       shatterColor: '#059669',
     },
   },
@@ -318,12 +343,14 @@ const WIZARD_STYLE_PALETTES = {
       primary: { color: '#dc2626', roughness: 0.20, metalness: 0.48, clearcoat: 0.75 },
       trim: { color: '#facc15', roughness: 0.18, metalness: 0.86, emissive: '#eab308', emissiveIntensity: 0.55 },
       steel: { color: '#fef08a', roughness: 0.15, metalness: 0.72, emissive: '#facc15', emissiveIntensity: 1.0 },
+      glow: { color: '#fef08a', roughness: 0.12, metalness: 0.35, emissive: '#facc15', emissiveIntensity: 1.55 },
       shatterColor: '#facc15',
     },
     b: {
       primary: { color: '#2b1215', roughness: 0.22, metalness: 0.54, clearcoat: 0.7 },
       trim: { color: '#ca8a04', roughness: 0.20, metalness: 0.85, emissive: '#dc2626', emissiveIntensity: 0.5 },
       steel: { color: '#fca5a5', roughness: 0.16, metalness: 0.74, emissive: '#ef4444', emissiveIntensity: 0.95 },
+      glow: { color: '#fef08a', roughness: 0.12, metalness: 0.35, emissive: '#ef4444', emissiveIntensity: 1.35 },
       shatterColor: '#ef4444',
     },
   },
@@ -332,12 +359,14 @@ const WIZARD_STYLE_PALETTES = {
       primary: { color: '#eab308', roughness: 0.22, metalness: 0.82, clearcoat: 0.55 },
       trim: { color: '#0d9488', roughness: 0.24, metalness: 0.70, clearcoat: 0.45 },
       steel: { color: '#fef08a', roughness: 0.14, metalness: 0.92, emissive: '#f59e0b', emissiveIntensity: 0.35 },
+      glow: { color: '#99f6e4', roughness: 0.14, metalness: 0.4, emissive: '#2dd4bf', emissiveIntensity: 1.25 },
       shatterColor: '#eab308',
     },
     b: {
       primary: { color: '#0f292e', roughness: 0.26, metalness: 0.74, clearcoat: 0.5 },
       trim: { color: '#b45309', roughness: 0.24, metalness: 0.84, clearcoat: 0.4 },
       steel: { color: '#99f6e4', roughness: 0.16, metalness: 0.88, emissive: '#14b8a6', emissiveIntensity: 0.55 },
+      glow: { color: '#99f6e4', roughness: 0.14, metalness: 0.4, emissive: '#2dd4bf', emissiveIntensity: 1.2 },
       shatterColor: '#14b8a6',
     },
   },
@@ -346,14 +375,61 @@ const WIZARD_STYLE_PALETTES = {
       primary: { color: '#e2d9f3', roughness: 0.32, metalness: 0.28, clearcoat: 0.35 },
       trim: { color: '#7e22ce', roughness: 0.26, metalness: 0.52, clearcoat: 0.3 },
       steel: { color: '#86efac', roughness: 0.20, metalness: 0.68, emissive: '#22c55e', emissiveIntensity: 0.65 },
+      glow: { color: '#86efac', roughness: 0.14, metalness: 0.35, emissive: '#22c55e', emissiveIntensity: 1.25 },
       shatterColor: '#a855f7',
     },
     b: {
       primary: { color: '#2a123f', roughness: 0.28, metalness: 0.42, clearcoat: 0.4 },
       trim: { color: '#16a34a', roughness: 0.22, metalness: 0.68, emissive: '#22c55e', emissiveIntensity: 0.5 },
       steel: { color: '#fda4af', roughness: 0.18, metalness: 0.78, emissive: '#e11d48', emissiveIntensity: 0.65 },
+      glow: { color: '#fda4af', roughness: 0.14, metalness: 0.35, emissive: '#e11d48', emissiveIntensity: 1.15 },
       shatterColor: '#22c55e',
     },
+  },
+};
+
+const WIZARD_DC_CROSS_PALETTES = {
+  hero_batman: {
+    primary: { color: '#12141a', roughness: 0.26, metalness: 0.58, clearcoat: 0.55 },
+    trim: { color: '#d4a017', roughness: 0.24, metalness: 0.84, clearcoat: 0.35 },
+    steel: { color: '#64748b', roughness: 0.18, metalness: 0.88, clearcoat: 0.35 },
+    glow: { color: '#f8fafc', roughness: 0.14, metalness: 0.2, emissive: '#f8fafc', emissiveIntensity: 1.3 },
+    shatterColor: '#1e293b',
+  },
+  hero_wonderwoman: {
+    primary: { color: '#2b1224', roughness: 0.24, metalness: 0.56, clearcoat: 0.55 },
+    trim: { color: '#f5c451', roughness: 0.18, metalness: 0.90, clearcoat: 0.45 },
+    steel: { color: '#e2e8f0', roughness: 0.14, metalness: 0.92, emissive: '#fde047', emissiveIntensity: 0.35 },
+    glow: { color: '#fef08a', roughness: 0.14, metalness: 0.4, emissive: '#fde047', emissiveIntensity: 1.2 },
+    shatterColor: '#d4af37',
+  },
+  hero_superman: {
+    primary: { color: '#102a63', roughness: 0.24, metalness: 0.54, clearcoat: 0.6 },
+    trim: { color: '#eab308', roughness: 0.20, metalness: 0.86, clearcoat: 0.45 },
+    steel: { color: '#dc2626', roughness: 0.18, metalness: 0.62, emissive: '#ef4444', emissiveIntensity: 0.6 },
+    glow: { color: '#fecaca', roughness: 0.14, metalness: 0.35, emissive: '#ef4444', emissiveIntensity: 1.2 },
+    shatterColor: '#1d4ed8',
+  },
+  hero_greenlantern: {
+    primary: { color: '#0a261a', roughness: 0.22, metalness: 0.60, clearcoat: 0.65 },
+    trim: { color: '#10b981', roughness: 0.18, metalness: 0.72, emissive: '#10b981', emissiveIntensity: 0.55 },
+    steel: { color: '#a7f3d0', roughness: 0.14, metalness: 0.68, emissive: '#22c55e', emissiveIntensity: 1.05 },
+    glow: { color: '#bbf7d0', roughness: 0.10, metalness: 0.3, emissive: '#22ff77', emissiveIntensity: 1.65 },
+    shatterColor: '#10b981',
+  },
+  hero_flash: {
+    primary: { color: '#6e1116', roughness: 0.22, metalness: 0.52, clearcoat: 0.7 },
+    trim: { color: '#facc15', roughness: 0.18, metalness: 0.86, emissive: '#eab308', emissiveIntensity: 0.55 },
+    steel: { color: '#fef08a', roughness: 0.15, metalness: 0.74, emissive: '#facc15', emissiveIntensity: 1.0 },
+    glow: { color: '#fef08a', roughness: 0.12, metalness: 0.35, emissive: '#facc15', emissiveIntensity: 1.5 },
+    shatterColor: '#ef4444',
+  },
+  hero_aquaman: {
+    primary: { color: '#0d2f33', roughness: 0.24, metalness: 0.72, clearcoat: 0.55 },
+    trim: { color: '#eab308', roughness: 0.20, metalness: 0.88, clearcoat: 0.45 },
+    steel: { color: '#99f6e4', roughness: 0.14, metalness: 0.86, emissive: '#14b8a6', emissiveIntensity: 0.55 },
+    glow: { color: '#99f6e4', roughness: 0.14, metalness: 0.4, emissive: '#2dd4bf', emissiveIntensity: 1.2 },
+    shatterColor: '#0d9488',
   },
 };
 
@@ -376,6 +452,9 @@ export function resolveWizardThemePalette(effectiveStyle, colorSide, pieceConfig
   if (pieceConfig?.preset) {
     const expected = getExpectedDefaultPresetForStyle(pieceConfig.style || effectiveStyle);
     if (pieceConfig.preset !== expected) return null;
+  }
+  if (pieceConfig?.style === 'marvel_vs_dc' && colorSide === 'b' && WIZARD_DC_CROSS_PALETTES[effectiveStyle]) {
+    return WIZARD_DC_CROSS_PALETTES[effectiveStyle];
   }
   const entry = WIZARD_STYLE_PALETTES[effectiveStyle] || WIZARD_STYLE_PALETTES.wizard_stone;
   return entry[colorSide === 'b' ? 'b' : 'w'] || entry.w;
@@ -1174,6 +1253,11 @@ export function buildChessPiece3D(type, colorSide, pieceConfig) {
     if (rigged) {
       rigged.scale.set(1, hScale, 1);
       rigged.userData.effectiveStyle = effectiveStyle;
+      if (effectiveStyle.startsWith('hero_')) {
+        attachHeroCostumeToWizardPiece(rigged, rigged.userData.wizardType, effectiveStyle, colorSide, {
+          isCrossUniverse: cfg.style === 'marvel_vs_dc',
+        });
+      }
       return rigged;
     }
   }
@@ -1226,8 +1310,8 @@ export class PiecePreviewStudio {
     const w = canvas.clientWidth || 280;
     const h = canvas.clientHeight || 280;
     this.camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 30);
-    this.camera.position.set(1.75, 1.55, 2.25);
-    this.camera.lookAt(0, 0.68, 0);
+    this.camera.position.set(2.05, 1.80, 2.95);
+    this.camera.lookAt(0, 0.86, 0);
 
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
     this.renderer.setSize(w, h, false);
@@ -1301,6 +1385,7 @@ export class PiecePreviewStudio {
       if (this.currentPiece?.userData?.mixer) {
         this.currentPiece.userData.mixer.update(dt);
       }
+      this.currentPiece?.userData?.onTickCostume?.(dt);
       this.pivot.rotation.y += 0.012;
       this.renderer.render(this.scene, this.camera);
       this._raf = requestAnimationFrame(animate);

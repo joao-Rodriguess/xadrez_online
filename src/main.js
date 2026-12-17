@@ -1,5 +1,5 @@
 import { Chess } from 'chess.js';
-import { Scene3D, BOARD_THEMES, LIGHTING_MODES } from './scene3D.js';
+import { Scene3D, BOARD_THEMES, LIGHTING_MODES, LEGACY_BOARD_THEME_MAP } from './scene3D.js';
 import {
   PIECE_TYPES,
   GEOMETRY_STYLES,
@@ -268,7 +268,8 @@ class ChessRoyaleApp {
   _loadSavedBoardTheme() {
     try {
       const saved = localStorage.getItem(BOARD_THEME_STORAGE_KEY);
-      if (saved && BOARD_THEMES[saved]) return saved;
+      const resolved = LEGACY_BOARD_THEME_MAP[saved] || saved;
+      if (resolved && BOARD_THEMES[resolved]) return resolved;
     } catch {
       // ignore storage errors
     }
